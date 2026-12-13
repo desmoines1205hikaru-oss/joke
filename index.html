@@ -460,7 +460,152 @@ const jokes=[
 const c=ticket.getContext('2d'),blue='#195bd0',ink='#212d39';
 c.scale(3,3);
 const cover=document.querySelector('#reveal');let opened=false;let idx=-1,time,level,serial;
-function draw(showAnswer=true){
+// Draw in receipt coordinates so the downloaded PNG includes the observer.
+function drawObserver(stage, shake = 0) {
+  const navy = '#15374d', orange = '#fa6334', cream = '#fff6dc'
+  const ice = '#99e6fa', coat = stage >= 4 ? '#397bbe' : '#258f9d'
+  const frozen = stage === 5
+  const chilly = stage >= 2
+  const hunched = stage >= 3
+  c.save()
+  c.translate(161, 324)
+  c.scale(.73,.73)
+  c.strokeStyle = navy
+  c.lineWidth = 3
+  c.lineCap = c.lineJoin = 'round'
+  function finish(color, outline = true) {
+    if (color) {
+      c.fillStyle = color
+      c.fill()
+    }
+    if (outline) c.stroke()
+  }
+  function oval(x,y,rx,ry,color,outline=true) {
+    c.beginPath()
+    c.ellipse(x,y,rx,ry,0,0,2*Math.PI)
+    finish(color,outline)
+  }
+  function box(x,y,w,h,r,color) {
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    finish(color)
+  }
+  function path(points,color=null) {
+    c.beginPath()
+    for(const [x,y] of points) c.lineTo(x,y)
+    if(color) c.closePath()
+    finish(color)
+  }
+  function sleeve(x,y,endX,endY) {
+    c.lineWidth=15
+    path([[x,y],[endX,endY]])
+    c.strokeStyle=coat
+    c.lineWidth=9
+    path([[x,y],[endX,endY]])
+    c.strokeStyle=navy
+    c.lineWidth=3
+    oval(endX,endY,7,7,orange)
+  }
+  oval(0,51,35,4,'#b3cbd3',false)
+  if(frozen) box(-42,-50,84,103,12,ice)
+  for(const side of [-1,1]) {
+    box(side*12-7,30,14,18,5,'#395777')
+    box(side*14-10,42,20,9,4,navy)
+  }
+  c.save()
+  c.translate(shake,hunched?4:0)
+  if(stage<0) sleeve(15,20,35,-4)
+  if (!chilly) sleeve(-16,19,-29,stage===0?12:30)
+  if(stage===1 || stage===0) sleeve(16,19,26,30)
+  if (stage>=1 && !frozen) path([[-12,2],[-44,stage>=3?-10:13],[-39,5],[-48,1],[-15,-6]],orange)
+  box(-22,1,44,37,12,coat)
+  path([[0,10],[0,36]])
+  if(!chilly) box(5,20,11,8,2,cream)
+  oval(0,-10,29,24,navy)
+  oval(0,-8,25,20,stage>=4?'#caedff':'#ffdbb0')
+  for(const side of [-1,1]) {
+    const x = side*10
+    oval(side*17,-4,5,3,stage>=4?'#7ac2ea':'#ff9672',false)
+    if(frozen) {
+      path([[x-3,-15],[x+3,-9]])
+      path([[x+3,-15],[x-3,-9]])
+    } else if(hunched || stage===0) {
+      path([[x+side*4,-15],[x-side*2,-12],[x+side*4,-10]])
+    } else oval(x,-12,2.4,3.7,navy,false)
+  }
+  if(!chilly) path([[-4,-4],[0,-1],[4,-4]])
+  else if(!hunched) oval(0,-3,2.5,3,navy)
+  if(stage>=1) {
+    box(-26,hunched?-6:3,52,hunched?19:11,6,orange)
+    path([[-14,hunched?-4:5],[-14,11]])
+    if(hunched) path([[-7,1],[-3,4],[0,1],[3,4],[7,1]])
+  }
+  if(chilly) {
+    sleeve(-18,22,hunched?8:-6,hunched?14:19)
+    sleeve(18,25,hunched?-6:7,hunched?21:19)
+  }
+  c.save()
+  c.beginPath()
+  c.rect(-32,-52,64,28)
+  c.clip()
+  oval(0,-26,28,22,orange)
+  c.restore()
+  for(const x of [-14,0,14]) path([[x*.65,-43],[x,-32]])
+  box(-31,-31,62,13,6,orange)
+  box(-8,-30,16,11,3,cream)
+  path([[-4,-22],[0,-27],[4,-22]])
+  oval(0,-49,8,7,cream)
+  if(stage>=3) {
+    c.beginPath()
+    c.moveTo(-24,-37)
+    c.quadraticCurveTo(-15,-54,7,-48)
+    c.quadraticCurveTo(27,-43,22,-36)
+    c.lineTo(6,-39)
+    c.quadraticCurveTo(-2,-32,-7,-39)
+    c.closePath()
+    finish('#f6fdff')
+  }
+  if(stage===4) {
+    path([[-29,-19],[-25,-6],[-21,-19]],ice)
+    path([[20,-19],[24,-9],[28,-19]],ice)
+  }
+  if(stage===4 || stage===3) {
+    for(const side of [-1,1]) path([[side*37,-26],[side*41,-21],[side*37,-17],[side*41,-12]])
+  }
+  if(stage===1 || stage===2) {
+    c.fillStyle='#80bad5'
+    for(const [x,y,r] of [[30,-3,3],[37,-7,4],[43,-12,5]]) oval(x,y,r,r,'#93cce3',false)
+  }
+  c.restore()
+  if(frozen) {
+    box(-42,-50,84,103,12,'#7cdcff55')
+    c.strokeStyle='#fff'
+    c.lineWidth=5
+    path([[-36,-21],[-15,-43]])
+    path([[12,44],[35,21]])
+    path([[27,43],[35,35]])
+  }
+  c.restore()
+}
+
+let shiverFrame
+function shiver() {
+  cancelAnimationFrame(shiverFrame)
+  if (level < 3 || reduced.matches) return
+  const start = performance.now()
+  function tick(now) {
+    if (!opened) return
+    const elapsed = now - start
+    if (elapsed >= 850) {
+      draw()
+      return
+    }
+    draw(true, Math.sin(elapsed*.06)*2)
+    shiverFrame = requestAnimationFrame(tick)
+  }
+  shiverFrame = requestAnimationFrame(tick)
+}
+function draw(showAnswer=true, shake=0){
 const [q,a]=jokes[idx],to=who.value.trim()||'有缘人';
 ticket.setAttribute('aria-label',to+'，'+q+(opened?a:''));
 c.clearRect(0,0,360,470);c.fillStyle='#fffdf4';c.beginPath();c.moveTo(0,0);c.lineTo(360,0);for(let x=360;x>0;x-=10){c.lineTo(x,469);c.lineTo(x-5,464)}c.lineTo(0,469);c.fill();
@@ -479,8 +624,9 @@ function printText(text, y, size, bold) {
 }
 printText(q,182,18,false)
 if(showAnswer) printText(a,237,19,true);else line('答案保密  ·  猜猜看？',244,16,180,blue);rule(279);
-line('寒气指数',308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',350,40,20,blue,true,'left');
-c.save();c.translate(265,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,19,0,blue,true);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
+line('寒气指数',308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',350,35,18,blue,true,'left',103);
+drawObserver(opened && showAnswer ? level : -1, shake);
+c.save();c.translate(273,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,19,0,blue,true);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
 c.fillStyle=ink;for(let x=50;x<308;){let w=1+(x*7+Number(serial[x%6]))%4;c.fillRect(x,388,w,32);x+=w+1+x%3}
 line('desmoines1205hikaru-oss.github.io/joke',442,12)
 }
@@ -576,6 +722,7 @@ function reveal() {
   cover.hidden=true
   draw()
   forecast(level)
+  shiver()
   save.textContent='↓ 保存完整小票'
   printSound(.08)
 }
