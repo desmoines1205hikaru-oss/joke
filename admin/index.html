@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://iguvefogiypybfasdiqi.supabase.co; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>小冻营业中 · 英文站统计</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#133752;--blue:#155caa;--line:#c6d9e2}
+body{margin:0;color:var(--ink);background:linear-gradient(#d8eff8,#f5f8fa 550px) fixed;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main{width:min(1090px,92%);margin:auto}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{padding:22px 0;border-bottom:1px solid #b5d1df}
+strong{font-size:18px}strong span{background:var(--blue);color:white;padding:4px 9px;border-radius:50%;margin-right:9px}
+main{padding:26px 0 50px}
+a{color:var(--blue);font-weight:600}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:18px}
+p,small{color:#506c80}small{font-size:13px}
+section,form{padding:23px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 5px 16px #19374808;margin-top:18px}
+form{max-width:460px;margin:6vh auto;padding:32px;border-top:5px solid var(--blue)}
+form p{margin:8px 0 20px}
+input,button,select,textarea{border:1px solid #abc4d2;font:inherit;color:inherit;background:white;border-radius:10px;padding:9px 14px}
+button,select,summary{cursor:pointer;font-weight:600}
+button:hover{background:#e9f5ff}button:disabled{opacity:.6;cursor:wait}
+input,form button,textarea{width:100%;margin:8px 0}
+.primary,button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+details{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px}
+ol{padding-left:20px}li{margin-bottom:9px}
+#message,#error{color:#a33819}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+#cards button{text-align:left;border-radius:14px;padding:16px}
+#cards b{display:block;font-size:29px;line-height:1.4}
+#bars{display:flex;gap:clamp(1px,.3vw,6px);height:190px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(0deg,#d6e7ed 0 1px,transparent 1px 25%);margin-top:18px}
+#bars button{position:relative;flex:1;min-width:0;padding:0;border:0;background:none}
+#bars i{position:absolute;bottom:0;left:0;right:0;background:#66a7d7;border-radius:5px 5px 0 0}
+#bars button:hover i,#bars button:focus i,#bars button.active i{background:#f66c3a}
+#point{font-weight:600;color:#a64218}
+.scroll{overflow:auto;max-height:440px;margin-top:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+td,th{padding:10px;text-align:right;border-bottom:1px solid #e2ecf0}
+th{position:sticky;top:0;background:#eef6f9}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f4f9fc}
+th:first-child{z-index:1}
+footer{margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:720px){#cards{grid-template-columns:repeat(2,1fr);gap:8px}#cards button{padding:11px 14px}#cards b{font-size:23px}section,form{padding:17px}nav{gap:6px}button,select{padding:8px 10px}form{margin:3vh auto}}
+</style>
+<header><strong><span>❄</span>小冻营业中</strong><a href="../?lang=en" target="_blank" rel="noopener">打开英文站 ↗</a></header>
+<main>
+<form id="gate">
+<h1>英文站统计</h1>
+<p>查看打印、揭晓和好友回寄等八项数据。</p>
+<label>后台查看码<input id="token" type="password" placeholder="输入 64 位查看码" autocomplete="current-password" required></label>
+<button class="primary" id="login">进入后台</button>
+<div role="alert" id="error"></div>
+<details id="help">
+<summary>首次使用 · 生成查看码</summary>
+<ol><li>复制下方 SQL，打开 <a href="https://supabase.com/dashboard/project/iguvefogiypybfasdiqi/sql/new" target="_blank" rel="noopener">Supabase SQL Editor ↗</a>。</li>
+<li>粘贴并点击 Run。将结果里的 <b>dashboard_code</b> 存到密码管理器。</li>
+<li>回到这里输入查看码。重新运行会使旧码失效。</li></ol>
+<button type="button" id="copy">复制初始化 SQL</button>
+<textarea readonly hidden id="source" rows="6" aria-label="初始化 SQL"></textarea>
+<small>请妥善保管查看码。持码人能读取英文站汇总数据。</small>
+</details>
+</form>
+<div id="panel" hidden>
+<div class="row"><div><h1>英文站营业记录</h1><p id="updated"></p></div>
+<nav><select id="range" aria-label="统计周期"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+<button id="refresh" class="primary">刷新</button><button id="export">导出 CSV</button><button id="logout">退出</button></nav></div>
+<div id="message" role="status"></div>
+<div id="cards"></div>
+<section><div class="row"><h2 id="heading"></h2><span id="point"></span></div>
+<div id="bars"></div><div class="row"><small id="first"></small><small id="last"></small></div>
+<small>点击上方指标切换趋势，点选柱形查看当天次数。时间按 UTC 计算，今日尚未结束。</small></section>
+<section><h2>每日明细</h2><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<footer><small>页面打开按次数统计。打印含首次自动出单。复制链接含回寄，下载按请求计数。数据包含测试操作，未上报的日期按 0 显示。</small></footer>
+</div></main>
+<script>
+const $ = id => document.getElementById(id)
+const endpoint='https://iguvefogiypybfasdiqi.supabase.co/rest/v1/rpc/chilly_en_report'
+const apiKey='sb_publishable_5OmAd_qAXyjVKhMQHVB6og_eQc61XoI'
+const labels={visits:'页面打开',print:'打印小票',reveal:'揭晓答案',copy:'复制链接',accept:'签收寒潮',reply:'回寄链接',save:'下载请求',egg:'触发彩蛋'}
+const keys=Object.keys(labels)
+let data=[], selected='visits', code='', controller
+const format=n=>n.toLocaleString('zh-CN')
+$('copy').onclick=async()=>{
+  const source=$('source')
+  try{
+    const res=await fetch('./dashboard.sql',{cache:'no-store'})
+    if(!res.ok)throw Error()
+    source.value=await res.text()
+  }catch{$('error').textContent='初始化脚本加载失败，请刷新页面后重试。';return}
+  try{await navigator.clipboard.writeText(source.value);$('copy').textContent='已复制，去 SQL Editor 运行'}
+  catch{source.hidden=false;source.select();$('copy').textContent='请手动复制选中的 SQL'}
+}
+function dayList(count,records){
+  const now=new Date()
+  const days=new Map()
+  for(let i=count-1;i>=0;i--){
+    const date=new Date(+now-i*86400000).toISOString().slice(0,10)
+    days.set(date,{date,...Object.fromEntries(keys.map(k=>[k,0]))})
+  }
+  for(const {day_utc,metric,hits} of records){
+    if(days.has(day_utc)&&keys.includes(metric))days.get(day_utc)[metric]=Number(hits)
+  }
+  return [...days.values()]
+}
+function renderTrend(){
+  $('heading').textContent=labels[selected]+' · 每日趋势'
+  $('first').textContent=data[0].date
+  $('last').textContent=data.at(-1).date
+  const max=Math.max(1,...data.map(row=>row[selected]))
+  $('bars').replaceChildren()
+  for(const row of data){
+    const bar=document.createElement('button')
+    const label=row.date+' · '+format(row[selected])+' 次'
+    bar.setAttribute('aria-label',label)
+    const fill=document.createElement('i')
+    fill.style.height=row[selected]/max*100+'%'
+    bar.append(fill)
+    bar.onclick=bar.onpointerenter=bar.onfocus=()=>{
+      $('point').textContent=label
+      $('bars').querySelector('.active')?.classList.remove('active')
+      bar.classList.add('active')
+    }
+    $('bars').append(bar)
+  }
+  $('bars').lastChild.click()
+  for(const button of $('cards').children)button.setAttribute('aria-pressed',String(button.dataset.key===selected))
+}
+function tableRow(values,tag){
+  const tr=document.createElement('tr')
+  for(const v of values){
+    const cell=document.createElement(tag)
+    cell.textContent=v
+    tr.append(cell)
+  }
+  return tr
+}
+function render(){
+  $('cards').replaceChildren()
+  for(const k of keys){
+    const button=document.createElement('button')
+    button.dataset.key=k
+    button.textContent=labels[k]
+    const number=document.createElement('b')
+    number.textContent=format(data.reduce((sum,row)=>sum+row[k],0))
+    button.append(number)
+    button.onclick=()=>{selected=k;renderTrend()}
+    $('cards').append(button)
+  }
+  $('head').replaceChildren(tableRow(['日期 UTC',...Object.values(labels)],'th'))
+  $('rows').replaceChildren(...[...data].reverse().map(row=>tableRow([row.date,...keys.map(k=>format(row[k]))],'td')))
+  $('updated').textContent='更新于 '+new Date().toLocaleString('zh-CN')
+  renderTrend()
+}
+function lock(){
+  controller?.abort()
+  code=''
+  data=[]
+  $('token').value=''
+  $('panel').hidden=true
+  $('gate').hidden=false
+  for(const id of ['bars','rows','cards','point','updated','message','first','last'])$(id).replaceChildren()
+}
+async function load(){
+  const key=code||$('token').value.trim()
+  if(!/^[0-9a-f]{64}$/.test(key)){$('error').textContent='请使用初始化 SQL 返回的 64 位查看码。';return}
+  const count=Number($('range').value)
+  controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),15000)
+  $('error').textContent=$('message').textContent=''
+  for(const id of ['refresh','range','login','export'])$(id).disabled=true
+  try{
+    const res=await fetch(endpoint,{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,
+      headers:{apikey:apiKey,'Content-Type':'application/json'},body:JSON.stringify({view_code:key,days_back:count})})
+    if(res.status===404){lock();$('help').open=true;$('error').textContent='请先在 Supabase 运行初始化 SQL，稍候再试。';return}
+    if(res.status===401||res.status===403){lock();$('error').textContent='查看码无效或已更新。';return}
+    if(!res.ok)throw Error()
+    const rows=await res.json()
+    if(!Array.isArray(rows))throw Error()
+    code=key
+    $('token').value=''
+    data=dayList(count,rows)
+    $('gate').hidden=true
+    $('panel').hidden=false
+    render()
+    if(!rows.length)$('message').textContent='这个周期暂无事件记录。'
+  }catch{
+    if(data.length)$('range').value=String(data.length)
+    $(code?'message':'error').textContent='连接失败，请检查网络后重试。'
+  }finally{
+    clearTimeout(timeout)
+    for(const id of ['refresh','range','login','export'])$(id).disabled=false
+  }
+}
+$('gate').onsubmit=e=>{e.preventDefault();load()}
+$('range').onchange=$('refresh').onclick=load
+$('logout').onclick=lock
+window.addEventListener('pagehide',lock)
+$('export').onclick=()=>{
+  const rows=[['日期 UTC',...Object.values(labels)],...data.map(row=>[row.date,...keys.map(k=>row[k])])]
+  const file=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(file)
+  a.download='chilly-en-'+data[0].date+'-'+data.at(-1).date+'.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+</script></html>
