@@ -1,8 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>冷笑话气象局 · 寒潮预警机</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(#accbd980 1px,transparent 1px) 0 0/19px 19px,#e2f3fa;color:#102e54;font-family:system-ui,sans-serif}header,main{width:min(100% - 40px,1020px);margin:auto;display:flex;align-items:center;justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #aac7da;font-weight:800}small,aside,footer{font:12px monospace;letter-spacing:1px}small:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:#19ae83;border-radius:50%}main{min-height:calc(100svh - 125px);padding:44px 0;justify-content:space-around}section{width:385px}aside{color:#185ecb;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(48px,5vw,68px);line-height:1.16;letter-spacing:-2px;margin:17px 0}em{font-style:normal;color:#165de1}p{margin:0 0 32px;color:#46617a}label{font-size:14px;font-weight:bold}input,button{font:inherit;width:100%;border:1px solid #a4bdd4;border-radius:12px;padding:15px;background:#ffffffbb;color:inherit;margin-top:10px}button{cursor:pointer;font-weight:bold;transition:.15s}button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}#next{background:#165de1;color:white;border-color:#114cb6;box-shadow:0 4px #103e92;margin:16px 0 5px}article{width:min(410px,100%);filter:drop-shadow(0 15px 14px #16395726)}nav{padding:19px 8% 0;background:linear-gradient(#f7fbff,#b7cddd);border:2px solid #829eb6;border-radius:24px 24px 12px 12px;height:94px;box-shadow:inset 0 5px white,0 7px #7895ad;font:bold 13px monospace;letter-spacing:2px}i{float:right;width:32px;height:10px;border-radius:8px;background:#57ebad;border:2px solid #527887;box-shadow:0 0 9px #52e7b8}nav:after{content:"";display:block;margin:16px -4% 0;height:16px;border-radius:8px;background:#122c44;box-shadow:inset 0 5px #07192e,0 2px #fff}figure{width:82%;margin:-34px auto 0;overflow:hidden}canvas{display:block;width:100%;background:transparent;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}footer{text-align:center;color:#52708c;padding:14px}svg{vertical-align:middle;margin-right:7px}
-@media(max-width:800px){main{flex-direction:column;padding:24px 0;gap:22px}section{display:contents}aside,p{display:none}h1{font-size:clamp(30px,8vw,42px);margin:0}br{display:none}article{order:1;max-width:350px}section>div{order:2;width:min(100%,345px)}header{padding:14px 0}small{font-size:10px}input,button{padding:11px}}
-/*Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng)
+<style>/*Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -96,21 +93,131 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 */@font-face{font-family:Brush;src:url(data:font/woff;base64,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);unicode-range:U+4F60,U+5F00,U+5F20,U+7968,U+6E29,U+964D,U+5C0F,U+7ED9}
-h1{font:normal clamp(62px,6vw,82px)/1.06 Brush,serif;transform:rotate(-4deg);margin:24px 0 30px}
-em{position:relative}em:after{content:"";position:absolute;left:1%;bottom:-6%;width:103%;height:9%;background:#54b8f5;clip-path:polygon(0 65%,27% 11%,78% 0,100% 50%,61% 46%,14% 100%)}
-figure{position:relative}
-#reveal{position:absolute;top:45%;left:8%;width:84%;height:11%;margin:0;padding:0;border:1px dashed #4172ac;border-radius:4px;color:#164a91;background:repeating-linear-gradient(120deg,#d6e8fa 0 5px,#e5f2ff 5px 10px);letter-spacing:2px;font-size:14px}
-#reveal:hover{filter:brightness(.96)}
-#reveal:focus-visible{outline:3px solid #165de1}
-@media(max-width:800px){h1{font-size:min(10vw,49px);margin:4px 0 10px}}
+*{box-sizing:border-box}
+:root{--ink:#133752;--paper:#fff9e7;--orange:#fa653a}
+body{margin:0;color:var(--ink);font:16px system-ui,sans-serif;background:linear-gradient(#a4daec,#e4f6ee 68%,#ffe6b6);position:relative;isolation:isolate}
+#land{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+header,main{width:min(1080px,90%);margin:auto;display:flex;align-items:center;justify-content:space-between}
+header{height:80px;font-weight:900;font-size:19px;letter-spacing:1px;border-bottom:1px solid #13375242}
+svg{vertical-align:middle;margin-right:10px}
+small{font: bold 13px system-ui;letter-spacing:1px}
+small:before{content:"";display:inline-block;background:#248269;border-radius:50%;width:9px;height:9px;margin-right:8px}
+main{min-height:calc(100svh - 124px);justify-content:space-around;padding:42px 0 66px}
+section{width:390px}
+h1{font:normal clamp(78px,7.2vw,102px)/1 Brush,serif;transform:rotate(-5deg);margin:0 0 36px -4px;letter-spacing:1px;text-shadow:2px 3px #fff9e7}
+em{color:#135baa;font-style:normal;position:relative}
+em:after{position:absolute;content:"";left:0;right:0;bottom:-8%;height:10%;background:var(--orange);clip-path:polygon(0 60%,30% 10%,72% 0,100% 52%,66% 43%,7% 98%)}
+p{margin:0 0 28px;font-weight:600;letter-spacing:.5px}
+section>div{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+label,button{display:flex;align-items:center;justify-content:center;font:700 16px system-ui;color:inherit;border:2px solid;border-radius:12px;background:var(--paper);height:56px}
+label{grid-column:1/-1;padding:0 16px;white-space:nowrap}
+label:focus-within{outline:3px solid #3585c0}
+input{min-width:0;flex:1;background:none;border:0;border-left:1px solid #a5adb1;padding-left:14px;margin-left:12px;outline:none;color:inherit;font:16px system-ui}
+button{cursor:pointer;box-shadow:0 4px var(--ink);transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:none}
+button[hidden]{display:none}
+#next{background:var(--orange);color:#142f42}
+article{width:min(420px,47%);filter:drop-shadow(3px 15px 10px #17324c33)}
+nav{height:108px;padding:21px 7% 0;background:linear-gradient(#fffced,#eee5cc 80%,#c1b99f);border:3px solid;border-radius:26px 26px 13px 13px;box-shadow:inset 0 6px #fffdf4,0 7px #a29d8a,0 10px var(--ink);font:bold 16px monospace;letter-spacing:2px}
+nav:before{content:"";display:inline-block;width:19%;height:15px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 7px);vertical-align:middle;margin-right:14px}
+i{float:right;background:#54d6a7;width:27px;height:14px;border:2px solid;border-radius:8px;box-shadow:-34px 0 0 -2px var(--orange),-34px 0 var(--ink);margin-top:3px}
+nav:after{content:"";display:block;height:18px;background:#0f2638;border-radius:10px;margin:18px -3% 0;box-shadow:0 -3px #98927f,0 3px white}
+figure{width:81%;position:relative;overflow:hidden;margin:-40px auto 0}
+#ticket{display:block;width:100%}
+#reveal{position:absolute;top:45%;left:8%;width:84%;height:11%;border:1px dashed #256395;border-radius:5px;background:repeating-linear-gradient(125deg,#d6e8f5 0 5px,#e8f4fd 5px 10px);letter-spacing:2px;font-size:14px;box-shadow:0 2px #94b3ca}
+footer{text-align:center;color:#fff9e7;font-size:12px;letter-spacing:1px;height:44px}
+@media(max-width:850px){
+header{height:58px;font-size:16px}
+main{flex-direction:column;gap:20px;padding:18px 0 44px}
+section{display:contents}
+br,p{display:none}
+h1{font-size:min(10.4vw,56px);margin:0 0 4px;transform:rotate(-3deg);letter-spacing:0}
+article{order:1;width:min(94%,350px)}
+section>div{order:2;width:min(100%,380px)}
+label,button{height:48px;font-size:14px}
+nav{height:90px;padding-top:14px}
+figure{margin-top:-30px}
+footer{height:32px;font-size:11px}
+}
 </style>
 <header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>冷笑话气象局</span><small>气象站在线</small></header>
-<main><section><aside>STATION 01　 /　 COLD JOKES</aside><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
-<div><label>送给谁？<input id="who" maxlength="12" placeholder="填写昵称（选填）" autocomplete="off"></label>
-<button id="next">↻　再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
-<article><nav>❄　CJ–01　 /　 THERMAL<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal">✦　点开看答案　✦</button></div></figure></article></main>
+<main><section><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
+<div><label>送给<input id="who" maxlength="12" placeholder="朋友的昵称（选填）" autocomplete="off"></label>
+<button id="next">↻ 再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
+<article><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal">✦　点开看答案　✦</button></div></figure></article></main>
 <footer>冷笑话气象局　·　仅供娱乐，请勿据此增减衣物</footer>
-<script>
+<canvas id="land" aria-hidden="true"></canvas><script>
+function paintLandscape() {
+  const sky = document.querySelector('#land')
+  const width = sky.clientWidth
+  const height = sky.clientHeight
+  const scale = Math.min(devicePixelRatio, 2)
+  sky.width = width * scale
+  sky.height = height * scale
+  const ctx = sky.getContext('2d')
+  ctx.scale(scale, scale)
+  let seed = 31
+  function random() {
+    seed = seed * 16807 % 2147483647
+    return seed / 2147483647
+  }
+  function polygon(color, points) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    for (const [x,y] of points) ctx.lineTo(x,y)
+    ctx.closePath()
+    ctx.fill()
+  }
+  const mobile = width <= 850
+  const radius = Math.min(width * .057, 78)
+  ctx.fillStyle = '#ffab62'
+  ctx.beginPath()
+  ctx.arc(mobile ? width * .94 : width * .888, height * (mobile ? .375 : .245), radius, 0, Math.PI*2)
+  ctx.fill()
+  for (const [x,y,size] of [[.03,.26,1],[.47,.19,.62],[.96,.31,1.2],[.08,.42,.48],[.54,.41,.72]]) {
+    ctx.save()
+    ctx.translate(width*x,height*y)
+    const unit = size * Math.min(width/1200,1.45)
+    ctx.scale(unit,unit)
+    ctx.fillStyle='#fffbeddf'
+    for (const [cx,r] of [[-52,21],[-20,39],[16,26],[42,14]]) {
+      ctx.beginPath()
+      ctx.arc(cx,0,r,Math.PI,2*Math.PI)
+      ctx.fill()
+    }
+    ctx.fillRect(-93,0,178,5)
+    ctx.fillRect(-31,12,90,3)
+    ctx.restore()
+  }
+  const base = height * .94
+  const rise = Math.min(height*.49,width*.43)
+  for(const [pos,amount] of [[.46,.68],[.22,.55],[.74,.8],[.06,1],[.96,1.08]]) {
+    const x = width*pos
+    const h = rise*amount
+    function face(color,points) {
+      polygon(color,points.map(([dx,dy])=>[x+dx*h,base-h+dy*h]))
+    }
+    face('#87bfd3',[[-1.2,1],[0,0],[.24,.25],[.34,.29],[1.25,1]])
+    face('#5496b7',[[0,0],[.24,.25],[.34,.29],[1.25,1],[-.2,1],[.12,.49],[-.05,.5]])
+    face('#fffcef',[[-.49,.41],[0,0],[.24,.25],[.34,.29],[.49,.41],[.24,.32],[.26,.42],[.03,.21],[-.14,.46],[-.13,.28],[-.37,.43],[-.31,.32]])
+  }
+  for(const [layer,color] of ['#4787a6','#29637e','#163e58'].entries()){
+    for(let x=-12;x<width+16;x+=4){
+      const y=height*(.86+layer*.055)+Math.sin(x/width*4+layer*.62)*23
+      const tree=(mobile?30:58)*(.25+random())*(.45+Math.abs(x/width-.5))
+      ctx.fillStyle=color
+      ctx.fillRect(x,y,5,height-y)
+      for(let k=0;k<3;k++){
+        const span=tree*(.11+k*.05)
+        const foot=y+tree*(k*.25-.48)
+        polygon(color,[[x-span,foot],[x,foot-tree*.55],[x+span,foot]])
+      }
+    }
+  }
+}
+new ResizeObserver(paintLandscape).observe(document.body)
+
 const jokes=[
 ['为什么冰箱从来不说话？','因为它一开口就冒冷气。'],
 ['什么动物最容易摔倒？','狐狸。因为它很狡猾（脚滑）。'],
@@ -148,8 +255,16 @@ c.save();c.translate(265,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.
 c.fillStyle=ink;for(let x=50;x<308;){let w=1+(x*7+Number(serial[x%6]))%4;c.fillRect(x,388,w,32);x+=w+1+x%3}
 line('desmoines1205hikaru-oss.github.io/joke',442,12)
 }
-cover.onclick=()=>{opened=true;cover.hidden=true;draw();save.textContent='↓　保存完整小票 PNG';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ticket.animate([{opacity:.68},{opacity:1}],220)};
-function issue(){opened=false;cover.hidden=false;save.textContent='↓　保存谜面小票 PNG';let last=idx;do{idx=Math.floor(Math.random()*jokes.length)}while(idx===last);
+cover.onclick=()=>{opened=true;cover.hidden=true;draw();save.textContent='↓ 保存完整小票';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ticket.animate([{opacity:.68},{opacity:1}],220)};
+let remaining = []
+function pickJoke() {
+  if (!remaining.length) remaining = jokes.map((_, index) => index)
+  const choices = remaining.filter(index => index !== idx)
+  const selected = choices[Math.floor(Math.random() * choices.length)]
+  remaining.splice(remaining.indexOf(selected), 1)
+  return selected
+}
+function issue(){opened=false;cover.hidden=false;save.textContent='↓ 保存谜面小票';idx=pickJoke();
 level=idx%6;let d=new Date();time=d.toLocaleString('sv-SE');serial=String(+d).slice(-6);draw();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelector('#paper').animate([{transform:'translateY(-100%)'},{transform:'none'}],{duration:620,easing:'steps(22)'})}}
 who.oninput=draw;next.onclick=issue;save.onclick=()=>{let a=document.createElement('a');a.download='降温小票-'+serial+'.png';a.href=ticket.toDataURL();a.click()};issue()
