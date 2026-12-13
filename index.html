@@ -125,7 +125,7 @@ i{float:right;background:#54d6a7;width:27px;height:14px;border:2px solid;border-
 nav:after{content:"";display:block;height:18px;background:#0f2638;border-radius:10px;margin:18px -3% 0;box-shadow:0 -3px #98927f,0 3px white}
 figure{width:81%;position:relative;overflow:hidden;margin:-40px auto 0}
 #ticket{display:block;width:100%}
-#reveal{position:absolute;top:45%;left:8%;width:84%;height:11%;border:1px dashed #256395;border-radius:5px;background:repeating-linear-gradient(125deg,#d6e8f5 0 5px,#e8f4fd 5px 10px);letter-spacing:2px;font-size:14px;box-shadow:0 2px #94b3ca}
+#reveal{position:absolute;top:44%;left:6%;width:88%;height:13%;border:1px dashed #256395;border-radius:5px;background:repeating-linear-gradient(125deg,#d6e8f5 0 5px,#e8f4fd 5px 10px);letter-spacing:2px;font-size:14px;box-shadow:0 2px #94b3ca}
 footer{text-align:center;color:#fff9e7;font-size:12px;letter-spacing:1px;height:44px}
 @media(max-width:850px){
 header{height:58px;font-size:16px}
@@ -140,14 +140,34 @@ nav{height:90px;padding-top:14px}
 figure{margin-top:-30px}
 footer{height:32px;font-size:11px}
 }
+
+#sound{font-size:13px;height:34px;padding:0 12px;box-shadow:0 2px var(--ink)}
+small{margin-left:auto;margin-right:18px}
+#weather{position:fixed;inset:0;pointer-events:none;z-index:-1}
+#land{transition:filter .65s}
+body[data-cold="0"] #land{filter:saturate(1.5)}
+body[data-cold="2"]{background:#afd1e4}
+body[data-cold="3"]{background:#85b1ce}
+body[data-cold="4"]{background:#789cb7;box-shadow:inset 0 0 90px 20px #f2ffff}
+body[data-cold="5"]{background:radial-gradient(ellipse at 68% 8%,#2f9b97,transparent 44%),linear-gradient(145deg,#0e193e,#382961 62%,#68b2ae);box-shadow:inset 0 0 40px #a6fbff}
+body[data-cold="5"] #land{filter:brightness(.48) hue-rotate(20deg)}
+body[data-cold="5"] :is(header,h1,em,p){color:#fff9e7;text-shadow:1px 2px #163852}
+body[data-cold="5"] #sound{color:var(--ink)}
+body[data-cold="5"] #weather{background:linear-gradient(163deg,transparent 13%,#58ffbd77 22%,#79ffdf22 26%,transparent 33%,#c995ff66 41%,transparent 49%);animation:lights 6s ease-in-out alternate infinite}
+@keyframes lights{to{transform:scale(1.25) skewY(-7deg)}}
+#reveal{touch-action:none;user-select:none;padding:0;overflow:hidden;background:transparent;box-shadow:none;cursor:crosshair}
+#reveal:hover,#reveal:active{transform:none}
+#foil{width:100%;height:100%;pointer-events:none}
+@media(max-width:480px){small{font-size:11px;margin-right:7px}header{font-size:14px}#sound{font-size:11px;padding:0 6px}svg{margin-right:4px;width:26px}}
+@media(prefers-reduced-motion:reduce){body[data-cold="5"] #weather{animation:none}}
 </style>
-<header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>冷笑话气象局</span><small>气象站在线</small></header>
+<header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>冷笑话气象局</span><small>气象站在线</small><button id="sound" aria-pressed="false">音效 · 关</button></header>
 <main><section><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
 <div><label>送给<input id="who" maxlength="12" placeholder="朋友的昵称（选填）" autocomplete="off"></label>
 <button id="next">↻ 再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
-<article><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal">✦　点开看答案　✦</button></div></figure></article></main>
+<article><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal" aria-label="刮开或点击揭晓答案"><canvas id="foil" width="600" height="100"></canvas></button></div></figure></article></main>
 <footer>冷笑话气象局　·　仅供娱乐，请勿据此增减衣物</footer>
-<canvas id="land" aria-hidden="true"></canvas><script>
+<canvas id="land" aria-hidden="true"></canvas><canvas id="weather" aria-hidden="true"></canvas><script>
 function paintLandscape() {
   const sky = document.querySelector('#land')
   const width = sky.clientWidth
@@ -219,6 +239,207 @@ function paintLandscape() {
 new ResizeObserver(paintLandscape).observe(document.body)
 
 const jokes=[
+["冰箱里谁最有礼貌？", "剩饭。每次都说我就坐一晚。"],
+["我去银行存了点疑问。", "柜员说，您这个利息会越想越多。"],
+["电梯里有人放了个屁。", "所有人都觉得是上面干的。"],
+["我把闹钟调成了振动。", "第二天床先起了。"],
+["为什么医院不收我的简历？", "他们说我只有一点小毛病。"],
+["我问路灯，你累吗？", "它说还行，白天有个影子替我站。"],
+["我给空气扇了一巴掌。", "过了一会儿，风带着亲戚来了。"],
+["冰块参加同学聚会。", "大家都说它化了妆，认不出来了。"],
+["我去看牙，医生让我张嘴。", "我说多少钱？他说就张这么大。"],
+["鱼缸里的鱼为什么失眠？", "总觉得有人在外面养它。"],
+["我把耳机线理顺了。", "它沉默了一会儿，开始打腹稿。"],
+["我问镜子，谁最帅？", "它说你往旁边让让。"],
+["为什么海里全是水？", "鱼试过放沙发，不好坐。"],
+["我点了一碗牛肉面，没看见牛。", "老板说，牛见了面就走了。"],
+["螃蟹第一次走直线。", "全家人都劝它想开点。"],
+["我把日记锁进冰箱。", "有些事还是冷处理比较好。"],
+["有人敲门说自己是快递。", "我开门一看，是个送快递的骗子。"],
+["我去应聘保安，没通过。", "我问为什么，他们说无可奉告。"],
+["我对着山谷喊，我好孤独！", "山谷说，这边也是一个人，拼桌吗？"],
+["我把枕头翻了个面。", "梦从头开始播了。"],
+["鱼为什么不回微信？", "它刚打出一个泡，就撤回了。"],
+["我跟蚊子说咱俩不合适。", "它说没关系，我只要一口。"],
+["把一只鸡放进冰箱会怎样？", "从此冰箱里有了关鸡键。"],
+["我去买隐形眼镜。", "老板递来空盒子，说您先试戴。"],
+["土豆坐飞机最怕听到什么？", "请各位乘客准备着陆，泥好了。"],
+["我给乌龟寄了封加急信。", "它看完赶紧把头伸了出来。"],
+["我问钱包有没有零钱。", "它说有点空，改天再聊。"],
+["一条蛇买了双新鞋。", "售货员从早上一直笑到打烊。"],
+["我去算命，师傅说我命里缺水。", "我问怎么补？他说先把茶钱结了。"],
+["自动门为什么不谈恋爱？", "有人一靠近，它就左右为难。"],
+["我买了一本反拖延指南。", "先放在购物车里了。"],
+["为什么雪人从不接视频？", "一开美颜就只剩根胡萝卜。"],
+["橘子摔了一跤，谁最着急？", "旁边的橙子，怕被叫去作证。"],
+["我给椅子放了一天假。", "它站了一整天。"],
+["一只羊走进理发店。", "师傅问，还是按上次的毛衣来？"],
+["我问月亮怎么又瘦了。", "它说最近地球老围着太阳转。"],
+["我把手机调成飞行模式。", "扔出去才发现还得买机票。"],
+["一条鱼在水里哭了。", "海平面说，这事别算我头上。"],
+["影子为什么辞职？", "老板一到晚上就让它消失。"],
+["我给自己寄了个空箱子。", "签收时还是忍不住晃了晃。"],
+["我在图书馆问有悬疑小说吗？", "管理员说刚才还在这儿的。"],
+["我去买降噪耳机。", "店员说了半天，我很满意。"],
+["企鹅为什么穿着燕尾服？", "它以为南极有晚宴，等到现在。"],
+["我把一只表埋进土里。", "等它长成钟表树，我就有空了。"],
+["我问老板能不能弹性上班。", "他说可以，把我弹回家了。"],
+["蜗牛搬家要多久？", "转个身，客厅就朝南了。"],
+["我问出租车司机到机场多久。", "他说我干这行已经八年了。"],
+["我买了双会呼吸的鞋。", "半夜听它俩在床底喘，我没敢睡。"],
+["为什么鱼不参加马拉松？", "报名表上要填陆续参赛的人数。"],
+["面包去做心理咨询。", "医生说你别什么都往心里夹。"],
+["我想买个地球仪。", "店员问要本地的还是外地的。"],
+["我问电风扇怎么看这件事。", "它摇了半天头，最后吹了我一脸。"],
+["石头去参加游泳比赛。", "刚下水就打破了池底纪录。"],
+["我在公交车上给书包让座。", "它一路都没说谢谢，挺沉的。"],
+["为什么云总在天上飘？", "地上停车太贵了。"],
+["我问海绵喝饱了没有。", "它说你先别捏我，我重新算一下。"],
+["一只蚂蚁进了健身房。", "教练说先把这粒芝麻放下聊。"],
+["我去买单人床。", "老板说您一个人来就算团购了。"],
+["我和冰箱吵了一架。", "它摔上门，还在里面嗡嗡我。"],
+["我问树，你今年几岁？", "它说你最好别动这个念头。"],
+["鸡蛋在锅里翻了个身。", "它说另一面也想看天花板。"],
+["我把烦恼写在了纸上。", "打印机问，还需要再来一份吗？"],
+["鸭子坐出租车怎么付钱？", "师傅，记我嘴上，回头刷。"],
+["我拿着地图问自己在哪儿。", "地图说，你压着我了。"],
+["为什么袜子总少一只？", "洗衣机规定，旋转木马单人下车。"],
+["我在沙漠里开了家干洗店。", "第一位客人带来一片海。"],
+["我问流星许愿灵不灵。", "它说你快点，我赶着下班。"],
+["一颗葱站在路口等了很久。", "它在等绿灯，结果等来了鸡蛋。"],
+["我请沉默吃饭。", "它没来，倒是尴尬坐满了一桌。"],
+["我问冰棍还有什么遗言。", "它说棍儿给我留个全的。"],
+["我对体重秤说你再想想。", "它灭了。过了一会儿还是那个数。"],
+["一只猫踩到钢琴上。", "楼下说这段比前面练得好。"],
+["我给太阳寄了把伞。", "它回赠了我一块阴凉，限白天用。"],
+["我去照相馆拍证件照。", "摄影师说自然点，我就躺下了。"],
+["我问雨伞你站哪边。", "它说哪边风大我就往另一边倒。"],
+["为什么钟表店没有人加班？", "老板一抬头，到处都是下班时间。"],
+["我预约了明天的失眠。", "今晚太激动，提前到了。"],
+["一个句号掉进水里。", "捞上来一看，泡成了个圈。"],
+["我问火锅有什么人生目标。", "它说想安静地做一盆洗脚水。"],
+["我买了一面全身镜。", "到家发现还得自己提供全身。"],
+["为什么台灯没考上大学？", "它照着答案写，自己一个字没动。"],
+["一粒米掉到地上。", "它妈在锅里急得直冒气。"],
+["我问袜子怎么又破了。", "它说大拇指每天都想看看世界。"],
+["我跟沙发说只坐五分钟。", "它说行，按北京时间还是梦里？"],
+["为什么饺子不肯透露住址？", "怕人顺着馅儿找过来。"],
+["我把早饭拍下来发给朋友。", "他说收到了，叫我再发双筷子。"],
+["我想给云拍张证件照。", "它刚坐好就变成了另一位。"],
+["我问被子有没有梦想。", "它说有，每天早上都被你掀翻。"],
+["一只虾去体检。", "医生说你挺直了，我量量身高。"],
+["我去买静音键盘。", "店员说您小声点，它睡了。"],
+["我问地铁怎么天天钻地下。", "它说在上面跑容易被叫成公交。"],
+["一只梨去医院挂什么科？", "它挂在树上，没抢到号。"],
+["我在海边捡到一只耳机。", "戴上以后，海还是从另一边响。"],
+["我问橡皮擦最怕什么。", "它说有人拿铅笔给我画像。"],
+["我和门把手握了个手。", "它顺势把我带进了屋。"],
+["雪花为什么没来上班？", "路上遇到一个热心人。"],
+["我问充电宝怎么还单身。", "它说接触过几个，都只想用我的电。"],
+["我去买防水手表。", "老板说下雨的时候它会自己躲起来。"],
+["我问冰箱灯怎么知道我来了。", "它说门告诉我的，你别跟门说。"],
+["为什么面条不爱听故事？", "一听到后来，就坨了。"],
+["什么动物最容易被贴在墙上？", "海豹，尤其是演唱会海豹。"],
+["哪种水果最有礼貌？", "生梨，见面还会问你熟不熟。"],
+["什么鱼最会道歉？", "对不起，我是条多余的鱼。"],
+["小明为什么把作业放烤箱？", "老师说要趁热复习。"],
+["谁家的门永远关不上？", "球门，守门员只好一直站着。"],
+["什么球越拍越小？", "远处的球，摄影师一直在后退。"],
+["狼来了，猜一种水果。", "杨桃。羊逃了。"],
+["羊又回来了，猜一种水果。", "草莓。草没了，回来投诉。"],
+["一只鹿跑得太快会怎样？", "高速公鹿。"],
+["鹿跑到尽头呢？", "此鹿不通。"],
+["小明掉进河里，先湿的是哪儿？", "河。它提前湿了好多年。"],
+["一加一什么时候等于三？", "算错的时候。"],
+["什么东西有头有尾却没身子？", "我写的论文。中间还没写。"],
+["小王剪完头变成了什么？", "小王。他剪的是头发。"],
+["谁能一口气喝完一片海？", "地图上的吸水纸。"],
+["把大象塞进冰箱要几步？", "先量门。上次那个人把手柄掰了。"],
+["长颈鹿最怕听到哪句话？", "围巾按米收费。"],
+["哪种动物最会拉长音？", "长颈鹿打嗝，还在路上。"],
+["两只鸽子约好见面，谁先到？", "广场上的大爷。"],
+["什么马从来不跑步？", "二维码。得你扫它。"],
+["什么蛋最有钱？", "荷包蛋。开局就有荷包。"],
+["什么杯不能喝水？", "奖杯。教练不让。"],
+["哪种茶喝了最清醒？", "警察喊你停车检查。"],
+["什么布最怕下雨？", "刚晒出去的那块。"],
+["什么东西越生气越大？", "河豚。还有我爸打字的字号。"],
+["什么东西越冷越爱出汗？", "刚从冰箱出来的可乐。"],
+["什么书越看越困？", "我打开的那本。"],
+["谁天天在你背后说话？", "上一排没坐满时的下一排。"],
+["什么水最贵？", "论文里被导师删掉的水，写了半年。"],
+["什么动物跑得比地铁快？", "看见地铁门快关上的我。"],
+["我一口气做了三十个俯卧撑。", "教练说很好，现在开始往上撑。"],
+["我今天跑了五公里。", "外卖员追上来说你倒是接电话啊。"],
+["我报了个马拉松。", "马说它没参加，让我撤回举报。"],
+["我投了个三不沾。", "教练说好球，完美避开所有障碍。"],
+["我练了一周核心。", "现在一打开论文就想收腹。"],
+["我问教练怎么练背。", "他递给我一本英语词典。"],
+["为什么篮球没去上学？", "它已经被保送进框了。"],
+["乒乓球最怕谁告白？", "羽毛球。它说我对你有羽感。"],
+["我去健身房练腿。", "回家电梯坏了，腿当场退课。"],
+["杠铃为什么从不吹牛？", "两边都有人给它加码。"],
+["我练出了八块腹肌。", "拼图还剩七块没找到。"],
+["我在球场上负责组织。", "组织大家明天再来。"],
+["为什么裁判带两只表？", "一只看时间，一只看上去很专业。"],
+["我跟跑步机说我要去远方。", "它说行，你先原地出发。"],
+["我去泳池学换气。", "工作人员让我去隔壁加油站。"],
+["接力赛上我接过了棒。", "顺手回了一句，谢谢，不用送了。"],
+["我问老师论文能不能口头交。", "老师说行，你先把目录背一下。"],
+["我的论文终于有了重大突破。", "从一页空白变成了两页。"],
+["我和数据对视了一晚上。", "它终于承认我们没有显著关系。"],
+["为什么样本不愿意进实验室？", "听说进来就要被分组讨论。"],
+["导师说我文章很有空间。", "尤其是第二页到第八页。"],
+["我的研究成功实现了双盲。", "我和导师都看不懂结果。"],
+["为什么统计课没人敢迟到？", "老师会把你当异常值单独讲。"],
+["我给论文做了降重。", "从双面打印改成了缩印。"],
+["我问室友英语怎么快速提分。", "他把成绩单往上挪了一点。"],
+["我昨天背完了一整本单词书。", "书包带子今天还勒得疼。"],
+["听力考试我听懂了最后一句。", "现在请摘下耳机。"],
+["我的英语口语有多流利？", "说完 Sorry，对方立刻转中文。"],
+["我把单词抄在了手心。", "知识从没离我这么近，又洗得这么干净。"],
+["考试时我和答案擦肩而过。", "我特意把它改掉了。"],
+["我问教授什么叫随机。", "他说你出去一下，刚好抽到你了。"],
+["我给电脑讲了个笑话。", "它说哈哈，已停止响应。"],
+["我的鼠标离家出走了。", "桌面上只剩一支指向门口的箭头。"],
+["为什么键盘讨厌周末？", "一到周末，空格也要上班。"],
+["我问删除键还记得我吗？", "它说你刚才说什么来着？"],
+["回车键为什么没有驾照？", "它只会另起一行。"],
+["我对着屏幕哈了口气。", "电脑说检测到新的云服务。"],
+["我给手机贴了防窥膜。", "现在它有事也瞒着我。"],
+["我的密码安全得很。", "连本人都已排除在外。"],
+["为什么打印机不吃早餐？", "它刚卡了两张饼。"],
+["手机说存储空间不足。", "我把它搬到了客厅。"],
+["我对着导航说随便走走。", "它把我送到了随便路口。"],
+["我把电脑桌面清空了。", "咖啡洒了一地。"],
+["我问 WiFi 你爱我吗？", "它说你先靠近一点，隔堵墙不好说。"],
+["我把照片存进云端。", "下雨那天我在楼下接了半小时。"],
+["我点开了无痕浏览。", "键盘上还是留下了火锅油。"],
+["我问客服能不能人工。", "他说能，您先证明自己是人。"],
+["我问外卖还有多远。", "骑手说你往窗外看，我迷路给你看。"],
+["我买了个二手闹钟。", "它每天六点叫上一个人的名字。"],
+["我点了一份微辣。", "老板理解成了让我微微活着。"],
+["我让老板面里多放点爱。", "结账时多了两块服务费。"],
+["我去买一斤孤独。", "老板说第二份半价，我突然很难过。"],
+["我在自助餐厅吃回了本。", "是隔壁桌丢的笔记本。"],
+["为什么包子坐在楼梯口？", "它想静一静，里面太闷了。"],
+["两串烤肉相亲，第一句说什么？", "你是哪里人？我看你挺面熟的。"],
+["我请番茄吃火锅。", "它刚坐下就被叫去做锅底。"],
+["馒头见到花卷说了什么？", "你起这么早就做头发了？"],
+["我买了袋空气。", "商家还挺客气，送了几片薯片。"],
+["一碗粥掉进海里。", "海鲜粥表示这锅有点大。"],
+["我把饼干掰成了两半。", "包装上说每次吃两片。"],
+["我问西瓜甜不甜。", "它说你敲那么久，倒是进来啊。"],
+["煎饼为什么不敢说心里话？", "摊主还在旁边拿铲子等着翻面。"],
+["我问咖啡能不能让我睡一觉。", "它说可以，我替你睁着眼。"],
+["我把冰美式放进了微波炉。", "美国那边暂时还没回应。"],
+["我吃了一颗定心丸。", "现在心不动了，腿还在抖。"],
+["我问饺子想去哪儿旅行。", "它说随便，别再下锅就行。"],
+["两颗葡萄在路上走，突然少了一颗。", "另一颗说别找了，从头数，我是第一颗。"],
+["我去买了个折叠凳。", "回家才发现得自己坐，它只负责折叠。"],
+["我向一棵树借了十块钱。", "它说等秋天，手头的叶子就松了。"],
+["我在凌晨三点问夜宵睡了吗？", "它说还没，正在你楼下按门铃。"],
+
 ['为什么冰箱从来不说话？','因为它一开口就冒冷气。'],
 ['什么动物最容易摔倒？','狐狸。因为它很狡猾（脚滑）。'],
 ['鱼为什么不喜欢打篮球？','因为它怕被扣在篮网里。'],
@@ -239,7 +460,7 @@ const jokes=[
 const c=ticket.getContext('2d'),blue='#195bd0',ink='#212d39';
 c.scale(3,3);
 const cover=document.querySelector('#reveal');let opened=false;let idx=-1,time,level,serial;
-function draw(){
+function draw(showAnswer=true){
 const [q,a]=jokes[idx],to=who.value.trim()||'有缘人';
 ticket.setAttribute('aria-label',to+'，'+q+(opened?a:''));
 c.clearRect(0,0,360,470);c.fillStyle='#fffdf4';c.beginPath();c.moveTo(0,0);c.lineTo(360,0);for(let x=360;x>0;x-=10){c.lineTo(x,469);c.lineTo(x-5,464)}c.lineTo(0,469);c.fill();
@@ -249,13 +470,149 @@ function line(s,y,n=14,x=180,color=ink,bold=false,align='center',w=315){c.fillSt
 function rule(y){c.fillStyle=ink;for(let x=21;x<338;x+=8)c.fillRect(x,y,5,1)}
 line('寒 潮 预 警 凭 证',52,25,180,ink,true);line('C O L D   W A V E   A L E R T',74,12);rule(90);
 line('接收人  '+to,116,15,22,ink,true,'left');line(time,140,12,22,ink,false,'left');line('#'+serial,140,12,337,ink,false,'right');rule(155);
-line(q,201,18);if(opened)line(a,244,21,180,ink,true);else line('答案保密  ·  猜猜看？',244,16,180,blue);rule(279);
+function printText(text, y, size, bold) {
+  const chars=Array.from(text)
+  if(chars.length<=16) return line(text,y+6,size,180,ink,bold,'center',289)
+  const split=Math.ceil(chars.length/2)
+  line(chars.slice(0,split).join(''),y-4,16,180,ink,bold,'center',289)
+  line(chars.slice(split).join(''),y+15,16,180,ink,bold,'center',289)
+}
+printText(q,182,18,false)
+if(showAnswer) printText(a,237,19,true);else line('答案保密  ·  猜猜看？',244,16,180,blue);rule(279);
 line('寒气指数',308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',350,40,20,blue,true,'left');
 c.save();c.translate(265,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,19,0,blue,true);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
 c.fillStyle=ink;for(let x=50;x<308;){let w=1+(x*7+Number(serial[x%6]))%4;c.fillRect(x,388,w,32);x+=w+1+x%3}
 line('desmoines1205hikaru-oss.github.io/joke',442,12)
 }
-cover.onclick=()=>{opened=true;cover.hidden=true;draw();save.textContent='↓ 保存完整小票';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ticket.animate([{opacity:.68},{opacity:1}],220)};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const sound = document.querySelector('#sound')
+let audio
+function printSound(duration = .52) {
+  if (!audio || sound.getAttribute('aria-pressed') !== 'true') return
+  audio.resume().catch(()=>{})
+  const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate)
+  const samples = buffer.getChannelData(0)
+  for (let i=0; i<samples.length; i++) {
+    const t = i/audio.sampleRate
+    const pulse = Math.exp(-100 * (t % .031))
+    samples[i] = (.14 * (Math.random()-.5) + .045 * Math.sin(2600*t)) * pulse
+  }
+  const motor = audio.createBufferSource()
+  motor.buffer = buffer
+  motor.connect(audio.destination)
+  motor.start()
+}
+sound.onclick = () => {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)()
+    const enable = sound.getAttribute('aria-pressed') !== 'true'
+    sound.setAttribute('aria-pressed', String(enable))
+    sound.textContent = enable ? '音效 · 开' : '音效 · 关'
+    printSound(.12)
+  } catch { sound.textContent = '音效不可用' }
+}
+const forecasts = ['晴间多云','冷风过境','零星飘雪','持续降雪','暴风雪','极夜极光']
+const skyLayer = document.querySelector('#weather')
+let frame
+function forecast(grade) {
+  cancelAnimationFrame(frame)
+  document.body.dataset.cold = grade
+  document.querySelector('small').textContent = grade < 0 ? '气象站在线' : forecasts[grade]
+  const ctx = skyLayer.getContext('2d')
+  skyLayer.width = innerWidth
+  skyLayer.height = innerHeight
+  if (grade < 1) return
+  const count = [0,8,44,115,260,96][grade]
+  const particles = Array.from({length:count},()=>({
+    x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:.7+Math.random()*2.4
+  }))
+  let last = performance.now()
+  function render(now) {
+    const elapsed = Math.min(50,now-last)/1000
+    last = now
+    ctx.clearRect(0,0,skyLayer.width,skyLayer.height)
+    ctx.fillStyle = '#ffffffd9'
+    for (const flake of particles) {
+      flake.x = (flake.x + elapsed * (grade===4 ? 350 : grade===1 ? 105 : 14)*flake.r) % skyLayer.width
+      flake.y = (flake.y + elapsed * (grade===1 ? 0 : grade===4 ? 120 : 32)*flake.r) % skyLayer.height
+      ctx.beginPath()
+      ctx.ellipse(flake.x,flake.y,grade===1 ? 55 : grade===4 ? 3*flake.r : flake.r,flake.r,grade===4?.32:0,0,Math.PI*2)
+      ctx.fill()
+    }
+    if (!reduced.matches) frame=requestAnimationFrame(render)
+  }
+  render(last)
+}
+window.addEventListener('resize',()=>forecast(opened ? level : -1))
+const foil = document.querySelector('#foil')
+const mask = foil.getContext('2d',{willReadFrequently:true})
+let pointer = null
+let previous
+let travel = 0
+function resetFoil() {
+  pointer = null
+  cover.hidden = false
+  mask.globalCompositeOperation='source-over'
+  mask.fillStyle='#c4e0ed'
+  mask.fillRect(0,0,600,100)
+  mask.strokeStyle='#dfedf4'
+  mask.lineWidth=8
+  for(let x=-100;x<600;x+=20) {
+    mask.beginPath()
+    mask.moveTo(x,100)
+    mask.lineTo(x+70,0)
+    mask.stroke()
+  }
+  mask.fillStyle='#133752'
+  mask.font='bold 30px sans-serif'
+  mask.textAlign='center'
+  mask.fillText('✦  刮一刮 / 点开答案  ✦',300,61)
+  mask.globalCompositeOperation='destination-out'
+}
+function reveal() {
+  if (opened) return
+  opened=true
+  pointer=null
+  cover.hidden=true
+  draw()
+  forecast(level)
+  save.textContent='↓ 保存完整小票'
+  printSound(.08)
+}
+function position(event) {
+  const rect = foil.getBoundingClientRect()
+  return [(event.clientX-rect.left)*600/rect.width,(event.clientY-rect.top)*100/rect.height]
+}
+cover.onpointerdown = event => {
+  if (!event.isPrimary || event.button!==0) return
+  pointer=event.pointerId
+  cover.setPointerCapture(pointer)
+  previous=position(event)
+  travel=0
+}
+cover.onpointermove = event => {
+  if (pointer!==event.pointerId) return
+  const point=position(event)
+  travel+=Math.hypot(point[0]-previous[0],point[1]-previous[1])
+  mask.lineWidth=78
+  mask.lineCap='round'
+  mask.beginPath()
+  mask.moveTo(...previous)
+  mask.lineTo(...point)
+  mask.stroke()
+  previous=point
+  const pixels=mask.getImageData(0,0,600,100).data
+  let cleared=0
+  for(let i=3;i<pixels.length;i+=52) if(pixels[i]<100) cleared++
+  if (cleared>1800) reveal()
+}
+cover.onpointerup = event => {
+  if(pointer!==event.pointerId) return
+  pointer=null
+  if(travel<14) reveal()
+}
+cover.onpointercancel=()=>{pointer=null}
+cover.onclick=event=>{if(event.detail===0) reveal()}
 let remaining = []
 function pickJoke() {
   if (!remaining.length) remaining = jokes.map((_, index) => index)
@@ -264,8 +621,8 @@ function pickJoke() {
   remaining.splice(remaining.indexOf(selected), 1)
   return selected
 }
-function issue(){opened=false;cover.hidden=false;save.textContent='↓ 保存谜面小票';idx=pickJoke();
+function issue(){opened=false;resetFoil();forecast(-1);save.textContent='↓ 保存谜面小票';idx=pickJoke();
 level=idx%6;let d=new Date();time=d.toLocaleString('sv-SE');serial=String(+d).slice(-6);draw();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelector('#paper').animate([{transform:'translateY(-100%)'},{transform:'none'}],{duration:620,easing:'steps(22)'})}}
-who.oninput=draw;next.onclick=issue;save.onclick=()=>{let a=document.createElement('a');a.download='降温小票-'+serial+'.png';a.href=ticket.toDataURL();a.click()};issue()
+who.oninput=()=>draw();next.onclick=()=>{printSound();issue()};save.onclick=()=>{let a=document.createElement('a');a.download='降温小票-'+serial+'.png';draw(opened);a.href=ticket.toDataURL();draw();a.click()};issue()
 </script></html>
