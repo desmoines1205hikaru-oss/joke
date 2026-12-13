@@ -1173,8 +1173,8 @@ function connectEnglishStats(projectUrl, publishableKey) {
 }
 
 // Use the project's public reference and publishable key only.
-const statsProjectRef = ''
-const statsPublishableKey = ''
+const statsProjectRef = 'iguvefogiypybfasdiqi'
+const statsPublishableKey = 'sb_publishable_5OmAd_qAXyjVKhMQHVB6og_eQc61XoI'
 if (/^[a-z0-9]{20}$/.test(statsProjectRef) && statsPublishableKey.startsWith('sb_publishable_')) {
   connectEnglishStats('https://' + statsProjectRef + '.supabase.co', statsPublishableKey)
 }
