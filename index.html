@@ -742,7 +742,7 @@ line(translate('寒气指数','CHILL'),308,14,22,ink,false,'left');line('−'+[3
 
 c.save();c.translate(265,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(english ? ['COOL','CHILLY','FROST','COLD SNAP','DEEP FREEZE','FROZEN'][level] : ['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,english?16:19,0,blue,true,'center',106);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
 c.fillStyle=ink;for(let x=50;x<308;){let w=1+(x*7+Number(serial[x%6]))%4;c.fillRect(x,388,w,32);x+=w+1+x%3}
-line('desmoines1205hikaru-oss.github.io/joke',442,12)
+line(shopUrl.host+shopUrl.pathname.replace(/\/$/,''),442,12)
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const sound = document.querySelector('#sound')
@@ -1123,6 +1123,7 @@ level=idx%6;let d=new Date();time=d.toLocaleString('sv-SE');serial=String(+d).sl
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelector('#paper').animate([{transform:'translateY(-100%)'},{transform:'none'}],{duration:620,easing:'steps(22)'})}}
 const languageButton = document.querySelector('#language')
 const url = new URL(location.href)
+const shopUrl = location.protocol === 'https:' ? new URL('./',url) : new URL('https://desmoines1205hikaru-oss.github.io/joke/')
 window.addEventListener('hashchange',()=>{
   if (location.hash.startsWith('#gift=')) location.reload()
 })
@@ -1289,7 +1290,7 @@ compose.onsubmit=async event=>{
   event.preventDefault()
   const from=cleanName(sender.value),to=cleanName(recipient.value)
   if(!from||!to){feedback.textContent=translate('请填写两个昵称','Enter both names');return}
-  const link=new URL('https://desmoines1205hikaru-oss.github.io/joke/')
+  const link=new URL(shopUrl)
   link.searchParams.set('lang',language)
   link.hash=new URLSearchParams({gift:idx,from,to}).toString()
   who.value=to
