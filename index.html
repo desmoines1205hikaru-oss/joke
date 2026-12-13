@@ -90,7 +90,7 @@ html[lang=en] h1 em{font-style:normal}
 html[lang=zh-CN] p{font-size:18px}
 @media(max-width:540px){html[lang=en] header span{font-size:18px}}
 
-#chilly{display:block;width:100%;height:auto;pointer-events:none;margin-bottom:-2px}
+#chilly{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation;margin-bottom:-2px}
 main{padding:8px 0 34px}
 html[lang=zh-CN] h1{letter-spacing:0;line-height:1.12}
 html[lang=zh-CN] header span{font-size:23px}
@@ -105,7 +105,7 @@ html[lang=zh-CN] button,html[lang=zh-CN] label{font-family:Happy,system-ui}
 <main><section><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
 <div><label>送给<input id="who" maxlength="12" placeholder="朋友的昵称（选填）" autocomplete="off"></label>
 <button id="next">↻ 再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
-<article><canvas id="chilly" width="840" height="256" role="img"></canvas><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal" aria-label="刮开或点击揭晓答案"><canvas id="foil" width="600" height="100"></canvas></button></div></figure></article></main>
+<article><canvas id="chilly" width="840" height="256" role="button" tabindex="0"></canvas><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal" aria-label="刮开或点击揭晓答案"><canvas id="foil" width="600" height="100"></canvas></button></div></figure></article></main>
 <footer>小冻营业中　·　仅供娱乐，请勿据此增减衣物</footer>
 <canvas id="land" aria-hidden="true"></canvas><canvas id="weather" aria-hidden="true"></canvas><script>
 function paintLandscape() {
@@ -503,18 +503,16 @@ const c=ticket.getContext('2d'),blue='#195bd0',ink='#212d39';
 c.scale(3,3);
 const cover=document.querySelector('#reveal');let opened=false;let idx=-1,time,level,serial;
 // Draw in receipt coordinates so the downloaded PNG includes the observer.
-const receiptContext = c
-function drawObserver(stage, shake = 0, c = receiptContext, t = 0) {
-  const live = c !== receiptContext
-  const coffee = live && (stage===0 || stage===1)
-  const skiing = live && (stage===2 || stage===3)
+function drawObserver(stage, shake, c, t, reaction) {
+  const coffee = stage===0 || stage===1
+  const skiing = stage===2 || stage===3
   const navy = '#15374d', orange = '#fa6334', cream = '#fff6dc'
   const ice = '#99e6fa', coat = stage >= 4 ? '#397bbe' : '#258f9d'
   const frozen = stage === 5
   const chilly = stage >= 2
   const hunched = stage >= 3
   c.save()
-  if (!live) { c.translate(161,324); c.scale(.73,.73) }
+
   c.strokeStyle = navy
   c.lineWidth = 3
   c.lineCap = c.lineJoin = 'round'
@@ -551,7 +549,7 @@ function drawObserver(stage, shake = 0, c = receiptContext, t = 0) {
     c.lineWidth=3
     oval(endX,endY,7,7,orange)
   }
-  if (!live) oval(0,51,35,4,'#b3cbd3',false)
+
   if(frozen) box(-42,-50,84,103,12,ice)
   for(const side of [-1,1]) {
     box(side*12-7,30,14,18,5,'#395777')
@@ -617,12 +615,8 @@ function drawObserver(stage, shake = 0, c = receiptContext, t = 0) {
   if(stage===4 || (stage===3 && !skiing)) {
     for(const side of [-1,1]) path([[side*37,-26],[side*41,-21],[side*37,-17],[side*41,-12]])
   }
-  if(!live && (stage===1 || stage===2)) {
-    c.fillStyle='#80bad5'
-    for(const [x,y,r] of [[30,-3,3],[37,-7,4],[43,-12,5]]) oval(x,y,r,r,'#93cce3',false)
-  }
   if (coffee) {
-    const sip = Math.max(0,Math.sin(t*2))
+    const sip = Math.max(reaction,Math.sin(t*2))
     c.save()
     c.translate(-18+17*sip,18-19*sip)
     c.rotate(-.24*sip)
@@ -670,24 +664,7 @@ function drawObserver(stage, shake = 0, c = receiptContext, t = 0) {
   c.restore()
 }
 
-let shiverFrame
-function shiver() {
-  cancelAnimationFrame(shiverFrame)
-  if (level < 3 || reduced.matches) return
-  const start = performance.now()
-  function tick(now) {
-    if (!opened) return
-    const elapsed = now - start
-    if (elapsed >= 850) {
-      draw()
-      return
-    }
-    draw(true, Math.sin(elapsed*.06)*2)
-    shiverFrame = requestAnimationFrame(tick)
-  }
-  shiverFrame = requestAnimationFrame(tick)
-}
-function draw(showAnswer=true, shake=0){
+function draw(showAnswer=true){
 const [q,a]=jokes[idx],to=who.value.trim()||translate('有缘人','A lucky stranger');
 ticket.setAttribute('aria-label',to+translate('，',', ')+q+(opened?' '+a:''));
 c.clearRect(0,0,360,470);c.fillStyle='#fffdf4';c.beginPath();c.moveTo(0,0);c.lineTo(360,0);for(let x=360;x>0;x-=10){c.lineTo(x,469);c.lineTo(x-5,464)}c.lineTo(0,469);c.fill();
@@ -721,9 +698,9 @@ function printText(text, y, size, bold) {
 }
 printText(q,182,18,false)
 if(showAnswer) printText(a,237,19,true);else line(translate('答案保密  ·  猜猜看？','Take a guess!'),244,16,180,blue);rule(279);
-line(translate('寒气指数','CHILL'),308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',350,35,18,blue,true,'left',103);
-drawObserver(opened && showAnswer ? level : -1, shake);
-c.save();c.translate(273,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(english ? ['COOL','CHILLY','FROST','COLD SNAP','DEEP FREEZE','FROZEN'][level] : ['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,english?16:19,0,blue,true,'center',106);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
+line(translate('寒气指数','CHILL'),308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',352,44,21,blue,true,'left',157);
+
+c.save();c.translate(265,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(english ? ['COOL','CHILLY','FROST','COLD SNAP','DEEP FREEZE','FROZEN'][level] : ['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,english?16:19,0,blue,true,'center',106);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
 c.fillStyle=ink;for(let x=50;x<308;){let w=1+(x*7+Number(serial[x%6]))%4;c.fillRect(x,388,w,32);x+=w+1+x%3}
 line('desmoines1205hikaru-oss.github.io/joke',442,12)
 }
@@ -773,9 +750,31 @@ function playScene(grade) {
     ['小冻在暴雪里瑟瑟发抖','Chilly shivers in the blizzard'],
     ['小冻冻成了冰块','Chilly freezes into an ice cube']
   ]
-  scene.setAttribute('aria-label',translate(...descriptions[grade+1]))
+  const action = translate('点点小冻','Tap Chilly')
+  scene.setAttribute('aria-label',translate(...descriptions[grade+1])+' · '+action)
+  scene.title = action
+  let tapped = -Infinity
+  let direction = 1
+  scene.onclick = () => {
+    const now = performance.now()
+    if (now-tapped < 800) return
+    tapped = now
+    printSound(.055)
+    cancelAnimationFrame(sceneFrame)
+    paint(now)
+  }
+  scene.onkeydown = event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      if (!event.repeat) scene.click()
+    }
+  }
   function paint(now) {
     const t = reduced.matches ? 1.5 : (now-start)/1000
+    const elapsed = (now-tapped)/1000
+    const active = elapsed < 1.45
+    const progress = Math.min(1, elapsed/.78)
+    const pulse = reduced.matches ? 0 : Math.sin(Math.PI*progress)
     pen.setTransform(2,0,0,2,0,0)
     pen.clearRect(0,0,420,128)
     pen.save()
@@ -802,7 +801,18 @@ function playScene(grade) {
     } else if(grade===4) {
       x+=Math.sin(t*39)*2
     }
-    pen.translate(x,y)
+    if (sliding && progress<1 && !reduced.matches) {
+      const scale = 1-.36*Math.sqrt(pulse)
+      pen.translate(x,y+(70-y)*pulse-17*pulse)
+      pen.rotate(direction*2*Math.PI*progress)
+      pen.scale(scale,scale)
+      turn = direction
+      tilt *= 1-pulse
+    } else {
+      direction = turn
+      pen.translate(x,y-10*pulse)
+      tilt += (grade===4 ? .32 : .12)*pulse
+    }
     pen.scale(turn,1)
     if(sliding){
       pen.lineWidth=4
@@ -822,10 +832,43 @@ function playScene(grade) {
     pen.rotate(tilt)
     pen.scale(.94,.94)
     pen.translate(0,-49)
-    const freezing = grade===5 && t<.68
-    drawObserver(freezing ? 4 : grade, freezing ? 3*Math.sin(45*t) : 0,pen,t)
+    const freed = grade===5 && active
+    const freezing = grade===5 && !freed && t<.68
+    drawObserver(freed ? -1 : freezing ? 4 : grade, freezing ? 3*Math.sin(45*t) : 0,pen,t,pulse)
     pen.restore()
-    if (!reduced.matches && (grade!==5 || t<1.2)) sceneFrame=requestAnimationFrame(paint)
+    if (active && !reduced.matches) {
+      for (let i=0;i<12;i++) {
+        const sign=i%2 ? 1 : -1
+        pen.save()
+        pen.translate(x+sign*(36+progress*(38+i*5)),78-50*pulse+progress*(i*8-40))
+        pen.rotate(sign*progress*7+i)
+        pen.globalAlpha=1-progress
+        pen.fillStyle=grade===5 ? '#9bf4ff' : i%3 ? '#fff' : '#ff813a'
+        const size=grade===5 ? 12 : 6
+        pen.fillRect(-size/2,-size/2,size,size)
+        pen.restore()
+      }
+    }
+    if (active || (grade<0 && t<3.5)) {
+      const reactions = [
+        ['嗨！','Hi!'],['干杯！','Cheers!'],['暖和了！','Toasty!'],
+        ['起飞！','Whee!'],['看我转！','360!'],['冻僵啦！','Brrr!'],['得救了！','Free!']
+      ]
+      const message = active ? translate(...reactions[grade+1]) : action
+      const center = x>250 ? x-113 : x+113
+      pen.beginPath()
+      pen.roundRect(center-57,22,114,44,19)
+      pen.fillStyle='#fff9e7'
+      pen.fill()
+      pen.lineWidth=2.5
+      pen.strokeStyle='#133752'
+      pen.stroke()
+      pen.fillStyle='#133752'
+      pen.textAlign='center'
+      pen.font=english ? '25px Patrick,sans-serif' : '700 22px Happy,sans-serif'
+      pen.fillText(message,center,52,100)
+    }
+    if (active || (!reduced.matches && (grade!==5 || t<1.2))) sceneFrame=requestAnimationFrame(paint)
   }
   paint(start)
 }
@@ -893,7 +936,7 @@ function reveal() {
   cover.hidden=true
   draw()
   forecast(level)
-  shiver()
+
   save.textContent=translate('↓ 保存完整小票','↓ Save joke')
   printSound(.08)
 }
@@ -982,7 +1025,7 @@ languageButton.onclick = () => {
   try { history.replaceState(null,'',url) } catch {}
   try { localStorage.setItem('bureau-language',language) } catch {}
   localize()
-  cancelAnimationFrame(shiverFrame)
+
   if (!sessions[language]) {
     remaining = []
     idx = -1
