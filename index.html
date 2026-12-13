@@ -160,8 +160,22 @@ body[data-cold="5"] #weather{background:linear-gradient(163deg,transparent 13%,#
 #foil{width:100%;height:100%;pointer-events:none}
 @media(max-width:480px){small{font-size:11px;margin-right:7px}header{font-size:14px}#sound{font-size:11px;padding:0 6px}svg{margin-right:4px;width:26px}}
 @media(prefers-reduced-motion:reduce){body[data-cold="5"] #weather{animation:none}}
+
+#language{font:700 14px system-ui;height:34px;min-width:46px;margin-left:9px;box-shadow:0 2px var(--ink);color:var(--ink)}
+:lang(en) h1{font:italic 900 clamp(68px,7vw,84px)/.99 Georgia,serif;letter-spacing:-.055em}
+html[lang=en] h1 em{white-space:nowrap}
+html[lang=en] header{letter-spacing:0}
+html[lang=en] footer{letter-spacing:0}
+@media(max-width:850px){html[lang=en] h1{font-size:min(10vw,52px)}}
+@media(max-width:540px){
+  header small{display:none}
+  #sound{margin-left:auto}
+  #language{margin-left:6px;font-size:12px;min-width:38px}
+  header{font-size:14px}
+  html[lang=en] footer{font-size:10px}
+}
 </style>
-<header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>冷笑话气象局</span><small>气象站在线</small><button id="sound" aria-pressed="false">音效 · 关</button></header>
+<header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>冷笑话气象局</span><small>气象站在线</small><button id="sound" aria-pressed="false">音效 · 关</button><button id="language">EN</button></header>
 <main><section><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
 <div><label>送给<input id="who" maxlength="12" placeholder="朋友的昵称（选填）" autocomplete="off"></label>
 <button id="next">↻ 再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
@@ -238,7 +252,109 @@ function paintLandscape() {
 }
 new ResizeObserver(paintLandscape).observe(document.body)
 
-const jokes=[
+const englishJokes = [
+  ["My fridge and I are in therapy.", "I keep bringing up old leftovers."],
+  ["I asked a tree how old it was.", "It said, \"Put the saw down.\""],
+  ["My snowman got a summer job.", "He's a puddle now."],
+  ["Why did the iceberg get promoted?", "Nobody knew how much it did below the surface."],
+  ["My freezer has trust issues.", "I keep saying, \"Just one more scoop.\""],
+  ["I taught a snowflake to sit.", "Now it won't get off my windshield."],
+  ["What did the glacier say on a first date?", "I like to take things slowly."],
+  ["My weather app says it feels like 4°.", "I asked what it actually is. It needs space."],
+  ["What do clouds wear under their shorts?", "Thunderwear."],
+  ["I tried to catch some fog.", "Mist."],
+  ["My umbrella quit today.", "It was tired of being held up in the rain."],
+  ["How do you weigh a rainbow?", "It's pretty light."],
+  ["What did one snowman say to the other?", "Do you smell carrots?"],
+  ["I bought a secondhand boomerang.", "The previous owner is getting worried."],
+  ["I ordered a chicken and an egg online.", "I'll keep you posted."],
+  ["My vacuum cleaner broke.", "Now it's just gathering dust."],
+  ["I named my dog Five Miles.", "I walk Five Miles before breakfast."],
+  ["I asked the librarian for a mystery.", "She said, \"It was right here a second ago.\""],
+  ["My elevator started a podcast.", "It's mostly small talk between floors."],
+  ["Why did the mirror get fired?", "It couldn't see itself working there."],
+  ["I gave my chair the day off.", "It spent the whole day standing."],
+  ["My doorbell has one joke.", "It really knows how to push my buttons."],
+  ["I left my phone on airplane mode.", "It still charged me for the extra bag."],
+  ["My calendar is terrified.", "Its days are numbered."],
+  ["I put my watch in the freezer.", "I wanted a little extra time to chill."],
+  ["My printer started a band.", "It's mostly paper jams."],
+  ["My computer asked me to prove I'm human.", "I clicked the wrong bus and started crying."],
+  ["I told my laptop I needed a break.", "Now it keeps showing me beach ads."],
+  ["I opened a bakery in my browser.", "I had to accept all the cookies."],
+  ["My password is incredibly secure.", "Even I can't get in."],
+  ["My keyboard needs a holiday.", "It keeps asking for space."],
+  ["Why did the USB stick miss its flight?", "It went to the wrong port."],
+  ["I downloaded a map of the ocean.", "It was a huge wave file."],
+  ["My headphones are noise-canceling.", "At least I think that's what the clerk said."],
+  ["I bought a smart toaster.", "It knows I'm going to burn it anyway."],
+  ["I asked my GPS for a little direction.", "It said, \"Get your life together.\""],
+  ["My robot vacuum robbed a bank.", "It made a clean getaway."],
+  ["I put all my photos in the cloud.", "It rained. I went outside with a bucket."],
+  ["I tried to write a joke about UDP.", "I'm not sure you'd get it."],
+  ["What do you call a cow with no legs?", "Ground beef."],
+  ["What's a fish with no eyes?", "Fsh."],
+  ["How do you make an octopus laugh?", "Ten tickles. Two are just in case."],
+  ["Why do ducks have feathers?", "To cover their butt quacks."],
+  ["What do you call a bear with no teeth?", "A gummy bear."],
+  ["A horse walks into a café.", "The barista says, \"Hey!\" The horse says, \"Please.\""],
+  ["What do you call a lazy kangaroo?", "A pouch potato."],
+  ["I bought a dog from a blacksmith.", "As soon as I got home, it made a bolt for the door."],
+  ["My cat stepped on the piano.", "The neighbors said I'd improved."],
+  ["What did the buffalo say at school drop-off?", "Bison."],
+  ["Where do sheep go on vacation?", "The Baa-hamas."],
+  ["Two fish are in a tank. One asks…", "Do you know how to drive this thing?"],
+  ["What do you call a pig that knows karate?", "A pork chop."],
+  ["I asked a snail if it was moving house.", "It said, \"Technically, yes.\""],
+  ["My pet rock ran away.", "The police suspect it was a rolling stone."],
+  ["I hired a spider to fix my website.", "Now every page has bugs."],
+  ["My goldfish is a terrible roommate.", "Everything I say goes in one gill and out the other."],
+  ["What's a pirate's favorite letter?", "You'd think R, but his first love is the C."],
+  ["I used to be a baker.", "I couldn't make enough dough."],
+  ["I told a joke about pizza.", "It was all in the delivery."],
+  ["Why was the mushroom invited?", "He was a fungi."],
+  ["I tried to make a belt out of watches.", "It was a waist of time."],
+  ["What kind of cheese isn't yours?", "Nacho cheese."],
+  ["I gave my sandwich a pep talk.", "It still fell apart under pressure."],
+  ["Why did the banana go to the doctor?", "It wasn't peeling well."],
+  ["I asked my coffee how it was feeling.", "It said, \"A little depresso.\""],
+  ["I ordered a small soda and two straws.", "The camel at the next table looked nervous."],
+  ["My eggs have a great sense of humor.", "They crack each other up."],
+  ["I asked the baker for something sweet.", "He said, \"You have lovely eyes.\""],
+  ["What do you call a fake noodle?", "An impasta."],
+  ["Why did the cookie visit the nurse?", "It felt crummy."],
+  ["What do you call a sad strawberry?", "A blueberry."],
+  ["I asked the waiter if the soup was hot.", "He said, \"It gets a lot of compliments.\""],
+  ["What do you call a factory that makes okay stuff?", "A satisfactory."],
+  ["Why did the bicycle fall over?", "It was two-tired."],
+  ["I got a job at a calendar factory.", "They fired me for taking a day off."],
+  ["I quit my job at the shoe factory.", "It was sole-destroying."],
+  ["I applied to be a safety inspector.", "I tripped on the way in. First finding."],
+  ["My boss said to dress for the job I want.", "Now I'm in a meeting dressed as a lighthouse."],
+  ["My personal trainer quit.", "He handed in his two weaks’ notice."],
+  ["I did thirty push-ups today.", "My trainer said, \"Great. Now try the up part.\""],
+  ["I joined a gym six months ago.", "Still no progress. I might go in tomorrow."],
+  ["I ran a marathon in three hours.", "Then I woke up absolutely exhausted."],
+  ["Why did the golfer pack extra socks?", "In case he got a hole in one."],
+  ["Why was the basketball court wet?", "The players kept dribbling."],
+  ["I asked my treadmill if we were going places.", "It said, \"Let's not get ahead of ourselves.\""],
+  ["My coach told me to work on my core.", "So I ate an apple very carefully."],
+  ["I asked my data if we had a connection.", "It said, \"Nothing significant.\""],
+  ["My study was double-blind.", "Neither my supervisor nor I could see the point."],
+  ["My thesis finally has a second page.", "I increased the font size."],
+  ["I asked a statistician how his day was.", "He said, \"Average.\" I thought that was mean."],
+  ["What did zero say to eight?", "Nice belt."],
+  ["Why is six afraid of seven?", "Because seven ate nine."],
+  ["My math book needs a hug.", "It's got too many problems."],
+  ["I have a joke about infinity.", "I can't figure out how to end it."],
+  ["Why can't you trust atoms?", "They make up everything."],
+  ["I told a chemistry joke.", "There was no reaction."],
+  ["A photon checks into a hotel. Any luggage?", "No thanks. I'm traveling light."],
+  ["Parallel lines have so much in common.", "It's a shame they'll never meet."],
+  ["I started a book about anti-gravity.", "I can't put it down."],
+  ["What's the best thing about Switzerland?", "I'm not sure, but the flag is a big plus."]
+]
+const chineseJokes=[
 ["冰箱里谁最有礼貌？", "剩饭。每次都说我就坐一晚。"],
 ["我去银行存了点疑问。", "柜员说，您这个利息会越想越多。"],
 ["电梯里有人放了个屁。", "所有人都觉得是上面干的。"],
@@ -606,16 +722,25 @@ function shiver() {
   shiverFrame = requestAnimationFrame(tick)
 }
 function draw(showAnswer=true, shake=0){
-const [q,a]=jokes[idx],to=who.value.trim()||'有缘人';
-ticket.setAttribute('aria-label',to+'，'+q+(opened?a:''));
+const [q,a]=jokes[idx],to=who.value.trim()||translate('有缘人','A lucky stranger');
+ticket.setAttribute('aria-label',to+translate('，',', ')+q+(opened?' '+a:''));
 c.clearRect(0,0,360,470);c.fillStyle='#fffdf4';c.beginPath();c.moveTo(0,0);c.lineTo(360,0);for(let x=360;x>0;x-=10){c.lineTo(x,469);c.lineTo(x-5,464)}c.lineTo(0,469);c.fill();
 for(let k=1;k<18000;k++){c.fillStyle='#734a0010';c.fillRect(k*173%359,k*k%461,1,1)}
 let g=c.createLinearGradient(0,0,0,22);g.addColorStop(0,'#14284155');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,360,22);
 function line(s,y,n=14,x=180,color=ink,bold=false,align='center',w=315){c.fillStyle=color;c.textAlign=align;c.font=(bold?'bold ':'')+n+'px monospace, sans-serif';c.fillText(s,x,y,w)}
 function rule(y){c.fillStyle=ink;for(let x=21;x<338;x+=8)c.fillRect(x,y,5,1)}
-line('寒 潮 预 警 凭 证',52,25,180,ink,true);line('C O L D   W A V E   A L E R T',74,12);rule(90);
-line('接收人  '+to,116,15,22,ink,true,'left');line(time,140,12,22,ink,false,'left');line('#'+serial,140,12,337,ink,false,'right');rule(155);
+line(translate('寒 潮 预 警 凭 证','COLD WAVE ALERT'),52,25,180,ink,true);line(translate('C O L D   W A V E   A L E R T','C O L D   J O K E   B U R E A U'),74,12);rule(90);
+line(translate('接收人  ','TO  ')+to,116,15,22,ink,true,'left');line(time,140,12,22,ink,false,'left');line('#'+serial,140,12,337,ink,false,'right');rule(155);
 function printText(text, y, size, bold) {
+  if (english) {
+    if (text.length <= 29) return line(text,y+6,16,180,ink,bold,'center',288)
+    const breaks = [...text.matchAll(/ /g)].map(match => match.index)
+    const distance = index => Math.abs(index - text.length/2)
+    const cut = breaks.sort((a,b)=>distance(a)-distance(b))[0]
+    line(text.slice(0,cut),y-4,15,180,ink,bold,'center',288)
+    line(text.slice(cut+1),y+14,15,180,ink,bold,'center',288)
+    return
+  }
   const chars=Array.from(text)
   if(chars.length<=16) return line(text,y+6,size,180,ink,bold,'center',289)
   const split=Math.ceil(chars.length/2)
@@ -623,10 +748,10 @@ function printText(text, y, size, bold) {
   line(chars.slice(split).join(''),y+15,16,180,ink,bold,'center',289)
 }
 printText(q,182,18,false)
-if(showAnswer) printText(a,237,19,true);else line('答案保密  ·  猜猜看？',244,16,180,blue);rule(279);
-line('寒气指数',308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',350,35,18,blue,true,'left',103);
+if(showAnswer) printText(a,237,19,true);else line(translate('答案保密  ·  猜猜看？','Take a guess!'),244,16,180,blue);rule(279);
+line(translate('寒气指数','CHILL'),308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',350,35,18,blue,true,'left',103);
 drawObserver(opened && showAnswer ? level : -1, shake);
-c.save();c.translate(273,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,19,0,blue,true);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
+c.save();c.translate(273,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(english ? ['COOL','CHILLY','FROST','COLD SNAP','DEEP FREEZE','FROZEN'][level] : ['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,english?16:19,0,blue,true,'center',106);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
 c.fillStyle=ink;for(let x=50;x<308;){let w=1+(x*7+Number(serial[x%6]))%4;c.fillRect(x,388,w,32);x+=w+1+x%3}
 line('desmoines1205hikaru-oss.github.io/joke',442,12)
 }
@@ -653,9 +778,9 @@ sound.onclick = () => {
     audio ??= new (window.AudioContext || window.webkitAudioContext)()
     const enable = sound.getAttribute('aria-pressed') !== 'true'
     sound.setAttribute('aria-pressed', String(enable))
-    sound.textContent = enable ? '音效 · 开' : '音效 · 关'
+    updateSoundLabel()
     printSound(.12)
-  } catch { sound.textContent = '音效不可用' }
+  } catch { sound.textContent = translate('音效不可用','No audio') }
 }
 const forecasts = ['晴间多云','冷风过境','零星飘雪','持续降雪','暴风雪','极夜极光']
 const skyLayer = document.querySelector('#weather')
@@ -663,7 +788,7 @@ let frame
 function forecast(grade) {
   cancelAnimationFrame(frame)
   document.body.dataset.cold = grade
-  document.querySelector('small').textContent = grade < 0 ? '气象站在线' : forecasts[grade]
+  document.querySelector('small').textContent = grade < 0 ? translate('气象站在线','Station online') : translate(forecasts[grade],['Sunny','Cold breeze','Flurries','Snowfall','Blizzard','Polar night'][grade])
   const ctx = skyLayer.getContext('2d')
   skyLayer.width = innerWidth
   skyLayer.height = innerHeight
@@ -712,7 +837,7 @@ function resetFoil() {
   mask.fillStyle='#133752'
   mask.font='bold 30px sans-serif'
   mask.textAlign='center'
-  mask.fillText('✦  刮一刮 / 点开答案  ✦',300,61)
+  mask.fillText(translate('✦  刮一刮 / 点开答案  ✦','✦  Scratch or tap to reveal  ✦'),300,61)
   mask.globalCompositeOperation='destination-out'
 }
 function reveal() {
@@ -723,7 +848,7 @@ function reveal() {
   draw()
   forecast(level)
   shiver()
-  save.textContent='↓ 保存完整小票'
+  save.textContent=translate('↓ 保存完整小票','↓ Save joke')
   printSound(.08)
 }
 function position(event) {
@@ -768,8 +893,64 @@ function pickJoke() {
   remaining.splice(remaining.indexOf(selected), 1)
   return selected
 }
-function issue(){opened=false;resetFoil();forecast(-1);save.textContent='↓ 保存谜面小票';idx=pickJoke();
+function issue(){opened=false;resetFoil();forecast(-1);save.textContent=translate('↓ 保存谜面小票','↓ Save setup');idx=pickJoke();
 level=idx%6;let d=new Date();time=d.toLocaleString('sv-SE');serial=String(+d).slice(-6);draw();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelector('#paper').animate([{transform:'translateY(-100%)'},{transform:'none'}],{duration:620,easing:'steps(22)'})}}
-who.oninput=()=>draw();next.onclick=()=>{printSound();issue()};save.onclick=()=>{let a=document.createElement('a');a.download='降温小票-'+serial+'.png';draw(opened);a.href=ticket.toDataURL();draw();a.click()};issue()
+const languageButton = document.querySelector('#language')
+const url = new URL(location.href)
+let language = url.searchParams.get('lang')
+if (!['zh','en'].includes(language)) {
+  try { language = localStorage.getItem('bureau-language') } catch {}
+  if (!['zh','en'].includes(language)) language = navigator.language.startsWith('zh') ? 'zh' : 'en'
+}
+let english = language === 'en'
+let jokes = english ? englishJokes : chineseJokes
+const sessions = {}
+const translate = (zh,en) => english ? en : zh
+function updateSoundLabel() {
+  const active = sound.getAttribute('aria-pressed') === 'true'
+  sound.textContent = active ? translate('音效 · 开','Sound on') : translate('音效 · 关','Sound off')
+}
+function localize() {
+  document.documentElement.lang = translate('zh-CN','en')
+  const brand = translate('冷笑话气象局','Cold Joke Bureau')
+  document.title = brand + translate(' · 寒潮预警机',' · Cold Wave Alerts')
+  document.querySelector('header span').lastChild.textContent = brand
+  languageButton.textContent = translate('EN','中文')
+  languageButton.setAttribute('aria-label', translate('Switch to English','切换到中文'))
+  document.querySelector('h1').innerHTML = translate('给你开张<br><em>降温小票</em>','Print a <br><em>cold joke</em>')
+  document.querySelector('p').textContent = translate('每打印一个冷笑话，局部地区就会降温。','Every joke drops the temperature.')
+  document.querySelector('label').firstChild.textContent = translate('送给','For')
+  who.placeholder = translate('朋友的昵称（选填）','Name (optional)')
+  next.textContent = translate('↻ 再打印一张','↻ Next joke')
+  cover.setAttribute('aria-label',translate('刮开或点击揭晓答案','Scratch or tap to reveal the punchline'))
+  document.querySelector('footer').textContent = translate('冷笑话气象局　·　仅供娱乐，请勿据此增减衣物','Cold Joke Bureau · Please dress for the actual weather.')
+  updateSoundLabel()
+}
+languageButton.onclick = () => {
+  sessions[language] = {idx,time,level,serial,remaining,opened}
+  english = !english
+  language = english ? 'en' : 'zh'
+  jokes = english ? englishJokes : chineseJokes
+  url.searchParams.set('lang',language)
+  try { history.replaceState(null,'',url) } catch {}
+  try { localStorage.setItem('bureau-language',language) } catch {}
+  localize()
+  cancelAnimationFrame(shiverFrame)
+  if (!sessions[language]) {
+    remaining = []
+    idx = -1
+    issue()
+    return
+  }
+  ;({idx,time,level,serial,remaining,opened} = sessions[language])
+  resetFoil()
+  cover.hidden = opened
+  forecast(opened ? level : -1)
+  save.textContent = opened ? translate('↓ 保存完整小票','↓ Save joke') : translate('↓ 保存谜面小票','↓ Save setup')
+  draw()
+}
+localize()
+
+who.oninput=()=>draw();next.onclick=()=>{printSound();issue()};save.onclick=()=>{let a=document.createElement('a');a.download=translate('降温小票-','Cold-Joke-')+serial+'.png';draw(opened);a.href=ticket.toDataURL();draw();a.click()};issue()
 </script></html>
