@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>冷笑话气象局 · 寒潮预警机</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(#accbd980 1px,transparent 1px) 0 0/19px 19px,#e2f3fa;color:#102e54;font-family:system-ui,sans-serif}header,main{width:min(100% - 40px,1020px);margin:auto;display:flex;align-items:center;justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #aac7da;font-weight:800}small,aside,footer{font:12px monospace;letter-spacing:1px}small:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:#19ae83;border-radius:50%}main{min-height:calc(100svh - 125px);padding:44px 0;justify-content:space-around}section{width:385px}aside{color:#185ecb;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(48px,5vw,68px);line-height:1.16;letter-spacing:-2px;margin:17px 0}em{font-style:normal;color:#165de1}p{margin:0 0 32px;color:#46617a}label{font-size:14px;font-weight:bold}input,button{font:inherit;width:100%;border:1px solid #a4bdd4;border-radius:12px;padding:15px;background:#ffffffbb;color:inherit;margin-top:10px}button{cursor:pointer;font-weight:bold;transition:.15s}button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}#next{background:#165de1;color:white;border-color:#114cb6;box-shadow:0 4px #103e92;margin:16px 0 5px}article{width:min(410px,100%);filter:drop-shadow(0 15px 14px #16395726)}nav{padding:19px 8% 0;background:linear-gradient(#f7fbff,#b7cddd);border:2px solid #829eb6;border-radius:24px 24px 12px 12px;height:94px;box-shadow:inset 0 5px white,0 7px #7895ad;font:bold 13px monospace;letter-spacing:2px}i{float:right;width:32px;height:10px;border-radius:8px;background:#57ebad;border:2px solid #527887;box-shadow:0 0 9px #52e7b8}nav:after{content:"";display:block;margin:16px -4% 0;height:16px;border-radius:8px;background:#122c44;box-shadow:inset 0 5px #07192e,0 2px #fff}figure{width:82%;margin:-34px auto 0;overflow:hidden}canvas{display:block;width:100%;background:transparent;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}footer{text-align:center;color:#52708c;padding:14px}svg{vertical-align:middle;margin-right:7px}
+@media(max-width:800px){main{flex-direction:column;padding:24px 0;gap:22px}section{display:contents}aside,p{display:none}h1{font-size:clamp(30px,8vw,42px);margin:0}br{display:none}article{order:1;max-width:350px}section>div{order:2;width:min(100%,345px)}header{padding:14px 0}small{font-size:10px}input,button{padding:11px}}
+</style>
+<header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>冷笑话气象局</span><small>气象站在线</small></header>
+<main><section><aside>STATION 01　 /　 COLD JOKES</aside><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
+<div><label>送给谁？<input id="who" maxlength="12" placeholder="填写昵称（选填）" autocomplete="off"></label>
+<button id="next">↻　再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
+<article><nav>❄　CJ–01　 /　 THERMAL<i></i></nav><figure><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas></figure></article></main>
+<footer>冷笑话气象局　·　仅供娱乐，请勿据此增减衣物</footer>
+<script>
+const jokes=[
+['为什么冰箱从来不说话？','因为它一开口就冒冷气。'],
+['什么动物最容易摔倒？','狐狸。因为它很狡猾（脚滑）。'],
+['鱼为什么不喜欢打篮球？','因为它怕被扣在篮网里。'],
+['什么布剪不断？','瀑布。'],
+['云朵上班最怕什么？','被领导点名，散会。'],
+['为什么电梯很有礼貌？','它总是先让你下，再让你上。'],
+['北极熊拔掉一根毛说了什么？','好冷啊。'],
+['为什么海鸥飞到欧洲就不叫了？','因为那里是欧盟（鸥懵）。'],
+['什么东西越洗越脏？','水。'],
+['为什么日历不敢辞职？','因为它的日子已经不多了。'],
+['面包走到街上突然饿了。','于是它把自己夹在了中间。'],
+['为什么雪人不爱聊天？','它怕气氛一热，自己就没了。'],
+['哪一种球最累？','篮球，因为总有人拍它。'],
+['为什么电脑很怕海？','因为海里有太多浪（LAN）。'],
+['哪种水果最忙？','芒果，忙得连名字都没空改。'],
+['为什么数学书闷闷不乐？','因为它有太多问题了。']
+];
+const c=ticket.getContext('2d'),blue='#195bd0',ink='#212d39';
+c.scale(3,3);
+let idx=-1,time,level,serial;
+function draw(){
+const [q,a]=jokes[idx],to=who.value.trim()||'有缘人';
+ticket.setAttribute('aria-label',to+'，'+q+a);
+c.clearRect(0,0,360,470);c.fillStyle='#fffdf4';c.beginPath();c.moveTo(0,0);c.lineTo(360,0);for(let x=360;x>0;x-=10){c.lineTo(x,469);c.lineTo(x-5,464)}c.lineTo(0,469);c.fill();
+for(let k=1;k<18000;k++){c.fillStyle='#734a0010';c.fillRect(k*173%359,k*k%461,1,1)}
+let g=c.createLinearGradient(0,0,0,22);g.addColorStop(0,'#14284155');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,360,22);
+function line(s,y,n=14,x=180,color=ink,bold=false,align='center',w=315){c.fillStyle=color;c.textAlign=align;c.font=(bold?'bold ':'')+n+'px monospace, sans-serif';c.fillText(s,x,y,w)}
+function rule(y){c.fillStyle=ink;for(let x=21;x<338;x+=8)c.fillRect(x,y,5,1)}
+line('寒 潮 预 警 凭 证',52,25,180,ink,true);line('C O L D   W A V E   A L E R T',74,12);rule(90);
+line('接收人  '+to,116,15,22,ink,true,'left');line(time,140,12,22,ink,false,'left');line('#'+serial,140,12,337,ink,false,'right');rule(155);
+line(q,201,18);line(a,244,21,180,ink,true);rule(279);
+line('寒气指数',308,14,22,ink,false,'left');line('−'+[3,8,16,24,38,60][level]+'°C',350,40,20,blue,true,'left');
+c.save();c.translate(265,324);c.rotate(-.14);c.strokeStyle=blue;c.lineWidth=2;c.strokeRect(-63,-26,126,52);c.lineWidth=1;c.strokeRect(-59,-22,118,44);line(['微凉','降温','霜冻','寒潮','极寒','冰封'][level]+'预警',2,19,0,blue,true);line('LEVEL 0'+(level+1),16,10,0,blue);c.restore();rule(370);
+c.fillStyle=ink;for(let x=50;x<308;){let w=1+(x*7+Number(serial[x%6]))%4;c.fillRect(x,388,w,32);x+=w+1+x%3}
+line('desmoines1205hikaru-oss.github.io/joke',442,12)
+}
+function issue(){let last=idx;do{idx=Math.floor(Math.random()*jokes.length)}while(idx===last);
+level=idx%6;let d=new Date();time=d.toLocaleString('sv-SE');serial=String(+d).slice(-6);draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ticket.animate([{transform:'translateY(-100%)'},{transform:'none'}],{duration:620,easing:'steps(22)'})}
+who.oninput=draw;next.onclick=issue;save.onclick=()=>{let a=document.createElement('a');a.download='降温小票-'+serial+'.png';a.href=ticket.toDataURL();a.click()};issue()
+</script></html>
