@@ -1155,6 +1155,29 @@ function localDay() {
   const now = new Date()
   return new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
 }
+function connectEnglishStats(projectUrl, publishableKey) {
+  const endpoint = new URL('/rest/v1/rpc/chilly_en_hit', projectUrl)
+  window.addEventListener('chilly:metric', ({detail}) => {
+    if (detail.language !== 'en') return
+    fetch(endpoint, {
+      method: 'POST',
+      headers: {apikey: publishableKey, 'Content-Type':'application/json'},
+      body: JSON.stringify({metric_name:detail.event}),
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      keepalive: true
+    }).then(response=>{
+      if (!response.ok) console.warn('English stats unavailable', response.status)
+    }).catch(()=>{})
+  })
+}
+
+// Use the project's public reference and publishable key only.
+const statsProjectRef = ''
+const statsPublishableKey = ''
+if (/^[a-z0-9]{20}$/.test(statsProjectRef) && statsPublishableKey.startsWith('sb_publishable_')) {
+  connectEnglishStats('https://' + statsProjectRef + '.supabase.co', statsPublishableKey)
+}
 function countEvent(event) {
   try { statsData = JSON.parse(localStorage.getItem('chilly-v13')) || statsData } catch {}
   const daily = statsData[localDay()] ||= {}
