@@ -100,13 +100,53 @@ html[lang=zh-CN] button,html[lang=zh-CN] label{font-family:Happy,system-ui}
   #chilly{width:80%;margin:-10px auto -2px}
   html[lang=zh-CN] header span{font-size:18px}
 }
+#sendGift{grid-column:1/-1;background:#154d76;color:white;border-color:var(--ink);height:48px}
+footer{height:auto;padding:8px 0 12px}
+#stats{display:inline-block;font:inherit;background:transparent;color:inherit;border:none;text-decoration:underline;box-shadow:none;height:30px}
+dialog{width:min(370px,92vw);color:var(--ink);background:var(--paper);border:3px solid;border-radius:22px;box-shadow:0 7px var(--ink);padding:26px 22px;text-align:center}
+dialog::backdrop{background:#08283f85;backdrop-filter:blur(5px)}
+dialog .close{position:absolute;top:8px;right:10px;font:26px system-ui;width:38px;height:38px;border:0;box-shadow:none}
+dialog h2{font:700 26px Happy,system-ui;margin:14px 0}
+dialog label{height:46px;margin-top:10px;background:white}
+dialog small{display:block;margin:15px 0 0;font:13px/1.5 system-ui}
+dialog small:before{display:none}
+.primary{background:var(--orange);width:100%;height:48px;margin:16px 0 6px}
+#manual{width:100%;margin:10px 0 0;padding:8px;border:1px solid;border-radius:6px}
+#feedback{font:14px system-ui}
+#preview{padding:12px 4px;white-space:pre-line;border-block:1px dashed #7192a2;overflow-wrap:anywhere;font:600 17px/1.6 system-ui}
+.parcel{position:relative;width:88px;height:65px;background:linear-gradient(90deg,#ffc064 40%,#ff663a 40% 60%,#ffc064 60%);border:3px solid;border-radius:5px;line-height:64px;margin:12px auto 18px;font-size:28px;transform:rotate(-8deg)}
+.parcel:before{content:'';position:absolute;left:-8px;right:-8px;top:-10px;height:16px;background:inherit;border:3px solid;border-radius:5px}
+.opening .parcel:before{transform:translate(-16px,-30px) rotate(-26deg);transition:transform .3s}
+#numbers div{display:flex;justify-content:space-between;padding:8px;border-bottom:1px dashed #acc}
+@media(max-width:850px){main{gap:11px;padding:10px 0 17px}section>div{gap:9px}#sendGift{height:43px}footer span{display:block}article{width:min(93%,320px)}}
 </style>
 <header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>小冻营业中</span><small>小冻值班中</small><button id="sound" aria-pressed="false">音效 · 关</button><button id="language">EN</button></header>
 <main><section><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
 <div><label>送给<input id="who" maxlength="12" placeholder="朋友的昵称（选填）" autocomplete="off"></label>
-<button id="next">↻ 再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
+<button id="next">↻ 再打印一张</button><button id="save">↓　保存小票 PNG</button><button id="sendGift"></button></div></section>
 <article><canvas id="chilly" width="840" height="256" role="button" tabindex="0"></canvas><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal" aria-label="刮开或点击揭晓答案"><canvas id="foil" width="600" height="100"></canvas></button></div></figure></article></main>
-<footer>小冻营业中　·　仅供娱乐，请勿据此增减衣物</footer>
+<footer><span>小冻营业中　·　仅供娱乐，请勿据此增减衣物</span><button id="stats"></button></footer><dialog id="post" aria-labelledby="postTitle">
+<button class="close" type="button" aria-label="Close">×</button>
+<div class="parcel" aria-hidden="true">❄</div>
+<h2 id="postTitle"></h2>
+<div id="preview"></div>
+<form id="compose">
+<label><span id="fromText"></span><input id="sender" maxlength="12" required></label>
+<label><span id="toText"></span><input id="recipient" maxlength="12" required></label>
+<small id="privacy"></small>
+<button class="primary" id="copyGift"></button>
+<input id="manual" readonly hidden aria-label="URL">
+<div id="feedback" role="status"></div>
+</form>
+<button id="accept" class="primary"></button>
+</dialog>
+<dialog id="report" aria-labelledby="reportTitle">
+<button class="close" aria-label="Close">×</button>
+<h2 id="reportTitle"></h2>
+<div id="numbers"></div>
+<small id="scope"></small>
+</dialog>
+
 <canvas id="land" aria-hidden="true"></canvas><canvas id="weather" aria-hidden="true"></canvas><script>
 function paintLandscape() {
   const sky = document.querySelector('#land')
@@ -736,6 +776,80 @@ const skyLayer = document.querySelector('#weather')
 let frame
 const scene = document.querySelector('#chilly')
 const pen = scene.getContext('2d')
+let surprise = ''
+let surpriseStart = 0
+function rollSurprise() {
+  const roll = Math.random()
+  if (roll<.005) return 'quit'
+  if (roll<.015) return 'ufo'
+  if (roll<.045) return 'bear'
+  if (roll<.095) return 'snow'
+  if (level<=1 && roll<.195) return 'hot'
+  if ((level===2||level===3) && roll<.175) return 'fall'
+  return ''
+}
+function paintSurprise(kind, fraction, x, y) {
+  const fixed=reduced.matches
+  const p=fixed ? .45 : fraction
+  const labels = {
+    quit:['辞职三秒','I quit!'],ufo:['救命！','Beam me up!'],bear:['同事来了','Hi, bear!'],
+    snow:['谁扔的？','Who did it?'],hot:['烫烫烫！','Too hot!'],fall:['地好滑！','Oops!']
+  }
+  pen.save()
+  pen.lineWidth=3
+  pen.strokeStyle='#133752'
+  function oval(cx,cy,rx,ry,color){
+    pen.fillStyle=color
+    pen.beginPath()
+    pen.ellipse(cx,cy,rx,ry,0,0,Math.PI*2)
+    pen.fill()
+    pen.stroke()
+  }
+  if(kind==='bear'){
+    const bx=480-540*p
+    pen.save()
+    pen.translate(bx,88+3*Math.sin(p*36))
+    for(const side of [-1,1]){
+      oval(side*19,23+5*Math.sin(p*36)*side,10,11,'white')
+    }
+    oval(0,0,39,23,'white')
+    oval(-23,-30,7,7,'white')
+    oval(-45,-30,7,7,'white')
+    oval(-35,-16,22,19,'white')
+    oval(-50,-12,12,8,'#e6f1fc')
+    oval(-60,-15,3,2,'#133752')
+    oval(-40,-20,1,1,'#133752')
+    pen.restore()
+  }
+  if(kind==='ufo'){
+    pen.fillStyle='#afffe899'
+    pen.beginPath()
+    pen.moveTo(x,26);pen.lineTo(x-59,124);pen.lineTo(x+59,124);pen.fill()
+    oval(x,19,23,16,'#86fbdd')
+    oval(x,30,50,10,'#a4a5fe')
+    for(const offset of [-28,0,28]) oval(x+offset,30,4,4,'#ffe572')
+  }
+  if(kind==='snow'){
+    const q=Math.min(1,p*3)
+    if(q<1) oval(420+(x-420)*q,56-34*Math.sin(q*Math.PI),15,15,'white')
+    else for(let i=0;i<10;i++) oval(x+Math.cos(i*2)*65*(p-.3),55+Math.sin(i*2)*60*(p-.3),6,6,'white')
+  }
+  if(kind==='hot'){
+    for(const side of [-1,1]) oval(x+side*42,24+12*Math.sin(p*26),5,9,'#9befff')
+  }
+  const center=kind==='quit'?210:x>210?x-112:x+112
+  pen.fillStyle='#fff6dc'
+  pen.beginPath()
+  pen.roundRect(center-59,35,118,43,12)
+  pen.fill()
+  pen.stroke()
+  pen.fillStyle='#133752'
+  pen.font='bold 18px system-ui'
+  pen.textAlign='center'
+  pen.fillText(translate(...labels[kind]),center,62,108)
+  pen.restore()
+}
+
 let sceneFrame
 function playScene(grade) {
   cancelAnimationFrame(sceneFrame)
@@ -758,6 +872,7 @@ function playScene(grade) {
   scene.onclick = () => {
     const now = performance.now()
     if (now-tapped < 800) return
+    surprise = ""
     tapped = now
     printSound(.055)
     cancelAnimationFrame(sceneFrame)
@@ -813,6 +928,16 @@ function playScene(grade) {
       pen.translate(x,y-10*pulse)
       tilt += (grade===4 ? .32 : .12)*pulse
     }
+    const age=(now-surpriseStart)/3000
+    const egg=grade>=0 && age<1 && !active ? surprise : ''
+    if (egg && !reduced.matches) {
+      const arc=Math.sin(Math.PI*age)
+      if(egg==='ufo') { pen.translate(0,-42*arc);pen.scale(1-.78*arc,1-.78*arc) }
+      if(egg==='fall') { pen.translate(0,15*arc);pen.rotate(1.52*arc);pen.scale(1-.33*arc,1-.33*arc) }
+      if(egg==='hot') pen.translate(0,-12*Math.abs(Math.sin(age*22)))
+      if(egg==='snow' && age>.33) pen.rotate(-.35*Math.sin((age-.33)*9))
+    }
+    if(egg==='quit') pen.globalAlpha=0
     pen.scale(turn,1)
     if(sliding){
       pen.lineWidth=4
@@ -836,6 +961,7 @@ function playScene(grade) {
     const freezing = grade===5 && !freed && t<.68
     drawObserver(freed ? -1 : freezing ? 4 : grade, freezing ? 3*Math.sin(45*t) : 0,pen,t,pulse)
     pen.restore()
+    if(egg) paintSurprise(egg,age,x,y)
     if (active && !reduced.matches) {
       for (let i=0;i<12;i++) {
         const sign=i%2 ? 1 : -1
@@ -868,7 +994,7 @@ function playScene(grade) {
       pen.font=english ? '25px Patrick,sans-serif' : '700 22px Happy,sans-serif'
       pen.fillText(message,center,52,100)
     }
-    if (active || (!reduced.matches && (grade!==5 || t<1.2))) sceneFrame=requestAnimationFrame(paint)
+    if (egg || active || (!reduced.matches && (grade!==5 || t<1.2))) sceneFrame=requestAnimationFrame(paint)
   }
   paint(start)
 }
@@ -932,6 +1058,10 @@ function resetFoil() {
 function reveal() {
   if (opened) return
   opened=true
+  countEvent('reveal')
+  surprise=rollSurprise()
+  surpriseStart=performance.now()
+  if(surprise) countEvent('egg')
   pointer=null
   cover.hidden=true
   draw()
@@ -982,11 +1112,20 @@ function pickJoke() {
   remaining.splice(remaining.indexOf(selected), 1)
   return selected
 }
-function issue(){opened=false;resetFoil();forecast(-1);save.textContent=translate('↓ 保存谜面小票','↓ Save setup');idx=pickJoke();
+function issue(requested){
+  surprise=''
+  countEvent('print')
+  updatePostLabels()
+  opened=false;resetFoil();forecast(-1);save.textContent=translate('↓ 保存谜面小票','↓ Save setup');idx=requested ?? pickJoke()
+  if(requested!==undefined) remaining=jokes.map((_,i)=>i).filter(i=>i!==idx)
+
 level=idx%6;let d=new Date();time=d.toLocaleString('sv-SE');serial=String(+d).slice(-6);draw();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelector('#paper').animate([{transform:'translateY(-100%)'},{transform:'none'}],{duration:620,easing:'steps(22)'})}}
 const languageButton = document.querySelector('#language')
 const url = new URL(location.href)
+window.addEventListener('hashchange',()=>{
+  if (location.hash.startsWith('#gift=')) location.reload()
+})
 let language = url.searchParams.get('lang')
 if (!['zh','en'].includes(language)) {
   try { language = localStorage.getItem('bureau-language') } catch {}
@@ -996,6 +1135,157 @@ let english = language === 'en'
 let jokes = english ? englishJokes : chineseJokes
 const sessions = {}
 const translate = (zh,en) => english ? en : zh
+const byId = id => document.getElementById(id)
+const post = byId('post')
+const compose = byId('compose')
+const sender = byId('sender')
+const recipient = byId('recipient')
+const accept = byId('accept')
+const sendGift = byId('sendGift')
+const report = byId('report')
+const stats = byId('stats')
+const feedback = byId('feedback')
+const manual = byId('manual')
+const temperatures = [3,8,16,24,38,60]
+let replyTo = null
+let gift = null
+let statsData = {}
+try { statsData = JSON.parse(localStorage.getItem('chilly-v13')) || {} } catch {}
+function localDay() {
+  const now = new Date()
+  return new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+}
+function countEvent(event) {
+  try { statsData = JSON.parse(localStorage.getItem('chilly-v13')) || statsData } catch {}
+  const daily = statsData[localDay()] ||= {}
+  daily[event] = (daily[event] || 0)+1
+  try { localStorage.setItem('chilly-v13',JSON.stringify(statsData)) } catch {}
+  window.dispatchEvent(new CustomEvent('chilly:metric',{detail:{event,language}}))
+}
+function showReport(){
+  byId('reportTitle').textContent=translate('本机营业记录','This browser’s activity')
+  byId('numbers').replaceChildren()
+  const days=Object.values(statsData)
+  const rows=[
+    ['visits','打开网页','Page opens'],['print','打印','Prints'],['reveal','揭晓','Reveals'],
+    ['copy','复制链接','Links copied'],['accept','签收','Gifts opened'],['reply','回寄链接','Replies copied'],
+    ['save','下载请求','Download requests'],['egg','彩蛋','Surprises']
+  ]
+  for(const [key,zh,en] of rows) {
+    const row=document.createElement('div')
+    const total=days.reduce((sum,day)=>sum+(day[key]||0),0)
+    row.textContent=translate(zh,en)
+    const values=document.createElement('b')
+    values.textContent=(statsData[localDay()]?.[key]||0)+' / '+total
+    row.append(values)
+    byId('numbers').append(row)
+  }
+  byId('scope').textContent=translate('今日 / 累计 · 仅本浏览器，按本地日期统计','Today / all time · This browser only, local dates')
+  report.showModal()
+}
+stats.onclick=showReport
+for(const close of document.querySelectorAll('.close')) close.onclick=()=>close.closest('dialog').close()
+function updatePostLabels(){
+  sendGift.textContent=replyTo ? translate('❄ 冻回去','❄ Freeze them back') : translate('✉ 寄一股冷空气','✉ Send a cold snap')
+  stats.textContent=translate('本机统计','My stats')
+  for(const close of document.querySelectorAll('.close')) close.setAttribute('aria-label',translate('关闭','Close'))
+}
+function cleanName(value) {
+  return (value||'').replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,12)
+}
+function readGift() {
+  const fields=new URLSearchParams(location.hash.slice(1))
+  if(!fields.has('gift')) return null
+  const raw=fields.get('gift')
+  const from=cleanName(fields.get('from'))
+  const to=cleanName(fields.get('to'))
+  if(!/^\d{1,3}$/.test(raw)||Number(raw)>=jokes.length||!from||!to) return null
+  return {id:Number(raw),from,to}
+}
+function clearGiftHash(){
+  url.hash=''
+  try {history.replaceState(null,'',url)} catch {}
+}
+function receive(){
+  compose.hidden=true
+  accept.hidden=false
+  byId('postTitle').textContent=translate('你有一份冷空气待签收','A cold snap for you!')
+  byId('preview').textContent=gift.from+'  →  '+gift.to+'\n'+translate('预计降温 ','Forecast drop ')+temperatures[gift.id%6]+'°C'
+  accept.textContent=translate('签收寒潮','Open package')
+  post.showModal()
+}
+post.onclose=()=>{
+  if(gift) {
+    gift=null
+    clearGiftHash()
+    issue()
+  }
+}
+accept.onclick=async()=>{
+  if(!gift || accept.disabled) return
+  accept.disabled=true
+  const parcel=gift
+  post.classList.add('opening')
+  printSound(.2)
+  if(!reduced.matches) await new Promise(resolve=>setTimeout(resolve,340))
+  post.classList.remove('opening')
+  accept.disabled=false
+  if(!post.open || gift!==parcel)return
+  gift=null
+  clearGiftHash()
+  post.close()
+  replyTo=parcel
+  who.value=parcel.to
+  countEvent('accept')
+  issue(parcel.id)
+}
+let replying=false
+sendGift.onclick=()=>{
+  replying=!!replyTo
+  if(replying){
+    sender.value=replyTo.to
+    who.value=replyTo.from
+    replyTo=null
+    issue()
+  }
+  recipient.value=who.value
+  compose.hidden=false
+  accept.hidden=true
+  byId('postTitle').textContent=replying?translate('冻回去','Freeze them back'):translate('寄一股冷空气','Send a cold snap')
+  byId('preview').textContent=jokes[idx][0]
+  byId('fromText').textContent=translate('寄件人','From')
+  byId('toText').textContent=translate('收件人','To')
+  byId('privacy').textContent=translate('链接里会显示双方昵称。复制后发给朋友就好。','Both names appear in the link. Copy it and send it to your friend.')
+  byId('copyGift').textContent=translate('复制专属链接','Copy gift link')
+  feedback.textContent=''
+  manual.hidden=true
+  post.showModal()
+}
+compose.oninput=()=>{manual.hidden=true;feedback.textContent=''}
+compose.onsubmit=async event=>{
+  event.preventDefault()
+  const from=cleanName(sender.value),to=cleanName(recipient.value)
+  if(!from||!to){feedback.textContent=translate('请填写两个昵称','Enter both names');return}
+  const link=new URL('https://desmoines1205hikaru-oss.github.io/joke/')
+  link.searchParams.set('lang',language)
+  link.hash=new URLSearchParams({gift:idx,from,to}).toString()
+  who.value=to
+  draw()
+  manual.value=link.href
+  const wasReply=replying
+  try {
+    await navigator.clipboard.writeText(link.href)
+    feedback.textContent=translate('已复制，发给朋友吧！','Copied! Send it to a friend.')
+    countEvent('copy')
+    if(wasReply) countEvent('reply')
+    manual.hidden=false
+  } catch {
+    manual.hidden=false
+    manual.select()
+    feedback.textContent=translate('请长按或手动复制上方链接','Select and copy the link above')
+  }
+}
+
 function updateSoundLabel() {
   const active = sound.getAttribute('aria-pressed') === 'true'
   sound.textContent = active ? translate('音效 · 开','Sound on') : translate('音效 · 关','Sound off')
@@ -1013,11 +1303,14 @@ function localize() {
   who.placeholder = translate('朋友的昵称（选填）','Name (optional)')
   next.textContent = translate('↻ 再打印一张','↻ Next joke')
   cover.setAttribute('aria-label',translate('刮开或点击揭晓答案','Scratch or tap to reveal the punchline'))
-  document.querySelector('footer').textContent = translate('小冻营业中　·　仅供娱乐，请勿据此增减衣物','Chilly’s Joke Shop · Please dress for the actual weather.')
+  document.querySelector('footer span').textContent = translate('小冻营业中　·　仅供娱乐，请勿据此增减衣物','Chilly’s Joke Shop · Please dress for the actual weather.')
   updateSoundLabel()
+  updatePostLabels()
 }
 languageButton.onclick = () => {
-  sessions[language] = {idx,time,level,serial,remaining,opened}
+  surprise=""
+  clearGiftHash()
+  sessions[language] = {idx,time,level,serial,remaining,opened,replyTo}
   english = !english
   language = english ? 'en' : 'zh'
   jokes = english ? englishJokes : chineseJokes
@@ -1027,12 +1320,14 @@ languageButton.onclick = () => {
   localize()
 
   if (!sessions[language]) {
+    replyTo=null
     remaining = []
     idx = -1
     issue()
     return
   }
-  ;({idx,time,level,serial,remaining,opened} = sessions[language])
+  ;({idx,time,level,serial,remaining,opened,replyTo} = sessions[language])
+  updatePostLabels()
   resetFoil()
   cover.hidden = opened
   forecast(opened ? level : -1)
@@ -1041,10 +1336,15 @@ languageButton.onclick = () => {
 }
 localize()
 
-who.oninput=()=>draw();next.onclick=()=>{printSound();issue()};save.onclick=async()=>{await receiptFonts;let a=document.createElement('a');a.download=translate('降温小票-','Cold-Joke-')+serial+'.png';draw(opened);a.href=ticket.toDataURL();draw();a.click()};issue()
+who.oninput=()=>draw();next.onclick=()=>{replyTo=null;printSound();issue()};save.onclick=async()=>{await receiptFonts;let a=document.createElement('a');a.download=translate('降温小票-','Cold-Joke-')+serial+'.png';draw(opened);a.href=ticket.toDataURL();draw();a.click();countEvent('save')}
+countEvent('visits')
+gift=readGift()
+if(gift) receive()
+else issue()
+
 // Repaint the bitmap when the handwriting fonts are available.
 const receiptFonts = Promise.allSettled([
   document.fonts.load('400 18px Patrick','Cold joke'),
   document.fonts.load('700 18px Happy',chineseJokes.flat().join(''))
-]).then(()=>draw())
+]).then(()=>{if(idx>=0)draw()})
 </script></html>
