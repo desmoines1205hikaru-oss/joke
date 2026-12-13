@@ -1,5 +1,5 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>冷笑话气象局 · 寒潮预警机</title>
-<link rel="stylesheet" href="handwriting.css">
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>小冻营业中 · 寒潮预警机</title>
+<link rel="stylesheet" href="playful.css">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#133752;--paper:#fff9e7;--orange:#fa653a}
@@ -12,7 +12,7 @@ small{font: bold 13px system-ui;letter-spacing:1px}
 small:before{content:"";display:inline-block;background:#248269;border-radius:50%;width:9px;height:9px;margin-right:8px}
 main{min-height:calc(100svh - 124px);justify-content:space-around;padding:42px 0 66px}
 section{width:390px}
-h1{font:700 clamp(78px,7.2vw,96px)/1.05 Wenkai,serif;transform:rotate(-5deg);margin:0 0 36px -4px;letter-spacing:1px;text-shadow:2px 3px #fff9e7}
+h1{font:700 clamp(78px,7.2vw,96px)/1.05 Happy,serif;transform:rotate(-5deg);margin:0 0 36px -4px;letter-spacing:1px;text-shadow:2px 3px #fff9e7}
 em{color:#135baa;font-style:normal;position:relative}
 em:after{position:absolute;content:"";left:0;right:0;bottom:-8%;height:10%;background:var(--orange);clip-path:polygon(0 60%,30% 10%,72% 0,100% 52%,66% 43%,7% 98%)}
 p{margin:0 0 28px;font-weight:600;letter-spacing:.5px}
@@ -83,19 +83,30 @@ html[lang=en] footer{letter-spacing:0}
   html[lang=en] footer{font-size:10px}
 }
 
-header span,p{font-family:Wenkai,system-ui;font-weight:700}
+header span,p{font-family:Happy,system-ui;font-weight:700}
 html[lang=en] header span,html[lang=en] p{font:400 23px Patrick,sans-serif;letter-spacing:.2px}
 html[lang=en] p{font-size:22px}
 html[lang=en] h1 em{font-style:normal}
 html[lang=zh-CN] p{font-size:18px}
 @media(max-width:540px){html[lang=en] header span{font-size:18px}}
+
+#chilly{display:block;width:100%;height:auto;pointer-events:none;margin-bottom:-2px}
+main{padding:8px 0 34px}
+html[lang=zh-CN] h1{letter-spacing:0;line-height:1.12}
+html[lang=zh-CN] header span{font-size:23px}
+html[lang=zh-CN] button,html[lang=zh-CN] label{font-family:Happy,system-ui}
+@media(max-width:850px){
+  main{padding:14px 0 26px;gap:14px}
+  #chilly{width:80%;margin:-10px auto -2px}
+  html[lang=zh-CN] header span{font-size:18px}
+}
 </style>
-<header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>冷笑话气象局</span><small>气象站在线</small><button id="sound" aria-pressed="false">音效 · 关</button><button id="language">EN</button></header>
+<header><span><svg width="35" height="35" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#165de1"/><path d="M18 5v26M7 12l22 12M7 24l22-12M14 8l4 4 4-4M14 28l4-4 4 4" fill="none" stroke="white" stroke-width="2.6"/></svg>小冻营业中</span><small>小冻值班中</small><button id="sound" aria-pressed="false">音效 · 关</button><button id="language">EN</button></header>
 <main><section><h1>给你开张<br><em>降温小票</em></h1><p>每打印一个冷笑话，局部地区就会降温。</p>
 <div><label>送给<input id="who" maxlength="12" placeholder="朋友的昵称（选填）" autocomplete="off"></label>
 <button id="next">↻ 再打印一张</button><button id="save">↓　保存小票 PNG</button></div></section>
-<article><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal" aria-label="刮开或点击揭晓答案"><canvas id="foil" width="600" height="100"></canvas></button></div></figure></article></main>
-<footer>冷笑话气象局　·　仅供娱乐，请勿据此增减衣物</footer>
+<article><canvas id="chilly" width="840" height="256" role="img"></canvas><nav>CJ–01<i></i></nav><figure><div id="paper" style="position:relative"><canvas width="1080" height="1410" id="ticket" role="img" aria-live="polite"></canvas><button id="reveal" aria-label="刮开或点击揭晓答案"><canvas id="foil" width="600" height="100"></canvas></button></div></figure></article></main>
+<footer>小冻营业中　·　仅供娱乐，请勿据此增减衣物</footer>
 <canvas id="land" aria-hidden="true"></canvas><canvas id="weather" aria-hidden="true"></canvas><script>
 function paintLandscape() {
   const sky = document.querySelector('#land')
@@ -492,15 +503,18 @@ const c=ticket.getContext('2d'),blue='#195bd0',ink='#212d39';
 c.scale(3,3);
 const cover=document.querySelector('#reveal');let opened=false;let idx=-1,time,level,serial;
 // Draw in receipt coordinates so the downloaded PNG includes the observer.
-function drawObserver(stage, shake = 0) {
+const receiptContext = c
+function drawObserver(stage, shake = 0, c = receiptContext, t = 0) {
+  const live = c !== receiptContext
+  const coffee = live && (stage===0 || stage===1)
+  const skiing = live && (stage===2 || stage===3)
   const navy = '#15374d', orange = '#fa6334', cream = '#fff6dc'
   const ice = '#99e6fa', coat = stage >= 4 ? '#397bbe' : '#258f9d'
   const frozen = stage === 5
   const chilly = stage >= 2
   const hunched = stage >= 3
   c.save()
-  c.translate(161, 324)
-  c.scale(.73,.73)
+  if (!live) { c.translate(161,324); c.scale(.73,.73) }
   c.strokeStyle = navy
   c.lineWidth = 3
   c.lineCap = c.lineJoin = 'round'
@@ -537,7 +551,7 @@ function drawObserver(stage, shake = 0) {
     c.lineWidth=3
     oval(endX,endY,7,7,orange)
   }
-  oval(0,51,35,4,'#b3cbd3',false)
+  if (!live) oval(0,51,35,4,'#b3cbd3',false)
   if(frozen) box(-42,-50,84,103,12,ice)
   for(const side of [-1,1]) {
     box(side*12-7,30,14,18,5,'#395777')
@@ -545,9 +559,9 @@ function drawObserver(stage, shake = 0) {
   }
   c.save()
   c.translate(shake,hunched?4:0)
-  if(stage<0) sleeve(15,20,35,-4)
-  if (!chilly) sleeve(-16,19,-29,stage===0?12:30)
-  if(stage===1 || stage===0) sleeve(16,19,26,30)
+  if(stage<0) sleeve(15,20,35+7*Math.sin(t*5),-4+4*Math.cos(t*5))
+  if (!chilly && !coffee) sleeve(-16,19,-29,stage===0?12:30)
+  if(!coffee && (stage===1 || stage===0)) sleeve(16,19,26,30)
   if (stage>=1 && !frozen) path([[-12,2],[-44,stage>=3?-10:13],[-39,5],[-48,1],[-15,-6]],orange)
   box(-22,1,44,37,12,coat)
   path([[0,10],[0,36]])
@@ -571,7 +585,7 @@ function drawObserver(stage, shake = 0) {
     path([[-14,hunched?-4:5],[-14,11]])
     if(hunched) path([[-7,1],[-3,4],[0,1],[3,4],[7,1]])
   }
-  if(chilly) {
+  if(chilly && !skiing) {
     sleeve(-18,22,hunched?8:-6,hunched?14:19)
     sleeve(18,25,hunched?-6:7,hunched?21:19)
   }
@@ -600,12 +614,49 @@ function drawObserver(stage, shake = 0) {
     path([[-29,-19],[-25,-6],[-21,-19]],ice)
     path([[20,-19],[24,-9],[28,-19]],ice)
   }
-  if(stage===4 || stage===3) {
+  if(stage===4 || (stage===3 && !skiing)) {
     for(const side of [-1,1]) path([[side*37,-26],[side*41,-21],[side*37,-17],[side*41,-12]])
   }
-  if(stage===1 || stage===2) {
+  if(!live && (stage===1 || stage===2)) {
     c.fillStyle='#80bad5'
     for(const [x,y,r] of [[30,-3,3],[37,-7,4],[43,-12,5]]) oval(x,y,r,r,'#93cce3',false)
+  }
+  if (coffee) {
+    const sip = Math.max(0,Math.sin(t*2))
+    c.save()
+    c.translate(-18+17*sip,18-19*sip)
+    c.rotate(-.24*sip)
+    oval(14,7,6,6,cream)
+    box(-13,-3,26,20,6,cream)
+    oval(0,-3,13,3,'#834529')
+    oval(-12,9,6,6,orange)
+    oval(11,10,6,6,orange)
+    c.strokeStyle='#fff'
+    for(let k=0;k<2;k++) {
+      const x=-6+k*10
+      const lift=(t*12+6*k)%12
+      c.globalAlpha=1-lift/14
+      c.beginPath()
+      c.moveTo(x,-9-lift)
+      c.bezierCurveTo(x-8,-16-lift,x+8,-18-lift,x,-26-lift)
+      c.stroke()
+    }
+    c.restore()
+  }
+  if (skiing) {
+    for(const side of [-1,1]){
+      const grip=side*26
+      path([[grip-2,13],[grip-27,47]])
+      path([[grip-28,38],[grip-18,44]])
+      sleeve(side*16,19,grip,16+side*4)
+    }
+    box(-29,-18,58,15,7,'#194667')
+    for(const x of [-13,13]){
+      box(x-11,-17,22,13,5,ice)
+      c.strokeStyle='#fff'
+      path([[x-5,-8],[x,-14]])
+      c.strokeStyle=navy
+    }
   }
   c.restore()
   if(frozen) {
@@ -644,13 +695,13 @@ for(let k=1;k<18000;k++){c.fillStyle='#734a0010';c.fillRect(k*173%359,k*k%461,1,
 let g=c.createLinearGradient(0,0,0,22);g.addColorStop(0,'#14284155');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,360,22);
 function line(s,y,n=14,x=180,color=ink,bold=false,align='center',w=315){c.fillStyle=color;c.textAlign=align;c.font=(bold?'bold ':'')+n+'px monospace, sans-serif';c.fillText(s,x,y,w)}
 function rule(y){c.fillStyle=ink;for(let x=21;x<338;x+=8)c.fillRect(x,y,5,1)}
-line(translate('寒 潮 预 警 凭 证','COLD WAVE ALERT'),52,25,180,ink,true);line(translate('C O L D   W A V E   A L E R T','C O L D   J O K E   B U R E A U'),74,12);rule(90);
+line(translate('寒 潮 预 警 凭 证','COLD WAVE ALERT'),52,25,180,ink,true);line(translate('小冻营业中  ·  COLD WAVE ALERT','C H I L L Y ’ S   J O K E   S H O P'),74,12);rule(90);
 line(translate('接收人  ','TO  ')+to,116,15,22,ink,true,'left');line(time,140,12,22,ink,false,'left');line('#'+serial,140,12,337,ink,false,'right');rule(155);
 function printText(text, y, size, bold) {
   function line(value, baseline, px) {
     c.textAlign = 'center'
     c.fillStyle = bold ? '#123e69' : ink
-    c.font = english ? (px+4)+'px Patrick, sans-serif' : '700 '+(px+1)+'px Wenkai, sans-serif'
+    c.font = english ? (px+4)+'px Patrick, sans-serif' : '700 '+(px+1)+'px Happy, sans-serif'
     c.fillText(value,180,baseline,288)
   }
   if (english) {
@@ -706,10 +757,84 @@ sound.onclick = () => {
 const forecasts = ['晴间多云','冷风过境','零星飘雪','持续降雪','暴风雪','极夜极光']
 const skyLayer = document.querySelector('#weather')
 let frame
+const scene = document.querySelector('#chilly')
+const pen = scene.getContext('2d')
+let sceneFrame
+function playScene(grade) {
+  cancelAnimationFrame(sceneFrame)
+  const start = performance.now()
+  const sliding = grade===2 || grade===3
+  const descriptions = [
+    ['小冻挥手打招呼','Chilly waves hello'],
+    ['小冻在喝咖啡','Chilly sips coffee'],
+    ['小冻端着热咖啡取暖','Chilly warms up with coffee'],
+    ['小冻在滑雪','Chilly goes skiing'],
+    ['小冻加速滑雪，腾空跳起','Chilly jumps on skis'],
+    ['小冻在暴雪里瑟瑟发抖','Chilly shivers in the blizzard'],
+    ['小冻冻成了冰块','Chilly freezes into an ice cube']
+  ]
+  scene.setAttribute('aria-label',translate(...descriptions[grade+1]))
+  function paint(now) {
+    const t = reduced.matches ? 1.5 : (now-start)/1000
+    pen.setTransform(2,0,0,2,0,0)
+    pen.clearRect(0,0,420,128)
+    pen.save()
+    let x = 210
+    let y = 70
+    let tilt = 0
+    let turn = 1
+    if (sliding) {
+      const phase=t*(grade===2 ? 1.08 : 1.8)
+      x+=140*Math.sin(phase)
+      turn=Math.cos(phase)>=0 ? 1 : -1
+      const jump=grade===3 ? Math.max(0,Math.cos(phase*2))**3 : 0
+      y-=jump*12
+      tilt=.16-.33*jump-.28*Math.pow(Math.sin(phase),12)
+      pen.fillStyle='#fff'
+      for(let i=0;i<14;i++) {
+        const age=(t*2+i/14)%1
+        pen.beginPath()
+        pen.arc(x-Math.sign(turn)*(24+age*56),122-Math.sin(age*Math.PI)*(8+i%5*4),3*(1-age),0,Math.PI*2)
+        pen.fill()
+      }
+    } else if(grade===5) {
+      y-=Math.max(0,1-t)*Math.abs(Math.sin(t*11))*20
+    } else if(grade===4) {
+      x+=Math.sin(t*39)*2
+    }
+    pen.translate(x,y)
+    pen.scale(turn,1)
+    if(sliding){
+      pen.lineWidth=4
+      pen.strokeStyle='#133752'
+      pen.fillStyle='#ff733b'
+      pen.beginPath()
+      pen.moveTo(-51,50)
+      pen.lineTo(37,50)
+      pen.quadraticCurveTo(55,50,58,40)
+      pen.quadraticCurveTo(58,57,38,57)
+      pen.lineTo(-51,57)
+      pen.closePath()
+      pen.fill()
+      pen.stroke()
+    }
+    pen.translate(0,49)
+    pen.rotate(tilt)
+    pen.scale(.94,.94)
+    pen.translate(0,-49)
+    const freezing = grade===5 && t<.68
+    drawObserver(freezing ? 4 : grade, freezing ? 3*Math.sin(45*t) : 0,pen,t)
+    pen.restore()
+    if (!reduced.matches && (grade!==5 || t<1.2)) sceneFrame=requestAnimationFrame(paint)
+  }
+  paint(start)
+}
+reduced.addEventListener('change',()=>playScene(opened ? level : -1))
 function forecast(grade) {
+  playScene(grade)
   cancelAnimationFrame(frame)
   document.body.dataset.cold = grade
-  document.querySelector('small').textContent = grade < 0 ? translate('气象站在线','Station online') : translate(forecasts[grade],['Sunny','Cold breeze','Flurries','Snowfall','Blizzard','Polar night'][grade])
+  document.querySelector('small').textContent = grade < 0 ? translate('小冻值班中','On duty') : translate(forecasts[grade],['Sunny','Cold breeze','Flurries','Snowfall','Blizzard','Polar night'][grade])
   const ctx = skyLayer.getContext('2d')
   skyLayer.width = innerWidth
   skyLayer.height = innerHeight
@@ -834,7 +959,7 @@ function updateSoundLabel() {
 }
 function localize() {
   document.documentElement.lang = translate('zh-CN','en')
-  const brand = translate('冷笑话气象局','Cold Joke Bureau')
+  const brand = translate('小冻营业中','Chilly’s Joke Shop')
   document.title = brand + translate(' · 寒潮预警机',' · Cold Wave Alerts')
   document.querySelector('header span').lastChild.textContent = brand
   languageButton.textContent = translate('EN','中文')
@@ -845,7 +970,7 @@ function localize() {
   who.placeholder = translate('朋友的昵称（选填）','Name (optional)')
   next.textContent = translate('↻ 再打印一张','↻ Next joke')
   cover.setAttribute('aria-label',translate('刮开或点击揭晓答案','Scratch or tap to reveal the punchline'))
-  document.querySelector('footer').textContent = translate('冷笑话气象局　·　仅供娱乐，请勿据此增减衣物','Cold Joke Bureau · Please dress for the actual weather.')
+  document.querySelector('footer').textContent = translate('小冻营业中　·　仅供娱乐，请勿据此增减衣物','Chilly’s Joke Shop · Please dress for the actual weather.')
   updateSoundLabel()
 }
 languageButton.onclick = () => {
@@ -877,6 +1002,6 @@ who.oninput=()=>draw();next.onclick=()=>{printSound();issue()};save.onclick=asyn
 // Repaint the bitmap when the handwriting fonts are available.
 const receiptFonts = Promise.allSettled([
   document.fonts.load('400 18px Patrick','Cold joke'),
-  document.fonts.load('700 18px Wenkai',chineseJokes.flat().join(''))
+  document.fonts.load('700 18px Happy',chineseJokes.flat().join(''))
 ]).then(()=>draw())
 </script></html>
